@@ -288,7 +288,14 @@
         <span class="avatar big" id="accAvatar">?</span>
         <span class="accinfo"><b id="accEmail">—</b><span id="accSlot"></span></span>
       </div>
-      <button class="btn2" type="button" id="authOut">Выйти</button>
+      <div class="afield">
+        <label for="accName">Моё имя в списке</label>
+        <input type="text" id="accName" maxlength="24" autocomplete="nickname" placeholder="Имя или псевдоним">
+      </div>
+      <div class="sactions">
+        <button class="btn2" type="button" id="accNameSave">Сохранить имя</button>
+        <button class="btn2" type="button" id="authOut">Выйти</button>
+      </div>
     </div>
     <p class="muted" id="authNote" style="margin:10px 0 0">Войдите, чтобы приложение узнавало вас на телефоне и на компьютере.</p>
   </div>
@@ -463,6 +470,7 @@
     accountBtn: $('#accountBtn'), accountPanel: $('#accountPanel'),
     authGuest: $('#authGuest'), authMember: $('#authMember'),
     accEmail: $('#accEmail'), accSlot: $('#accSlot'), accAvatar: $('#accAvatar'),
+    accName: $('#accName'), accNameSave: $('#accNameSave'),
     authEmail: $('#authEmail'), authPass: $('#authPass'), authIn: $('#authIn'), authUp: $('#authUp'), authOut: $('#authOut'), authNote: $('#authNote'),
     listCode: $('#listCode'), joinList: $('#joinList'), rekeyList: $('#rekeyList'), newList: $('#newList'),
     banner: $('#banner'), bannerText: $('#bannerText'), bannerImport: $('#bannerImport'), bannerClose: $('#bannerClose'),
@@ -1085,6 +1093,8 @@
     renderStats();
     renderArchive();
     renderAccount();
+    if (document.activeElement !== ui.nameWife) ui.nameWife.value = state.meta.n1;
+    if (document.activeElement !== ui.nameMe) ui.nameMe.value = state.meta.n2;
     syncPeriodPanel();
   }
 
@@ -1434,18 +1444,51 @@
         ui.accEmail.textContent = myEmail || 'Аккаунт';
         ui.accSlot.textContent = slot ? 'Вы: ' + nameOf(slot) : 'Слот ещё не назначен';
         ui.accAvatar.textContent = ((slot ? nameOf(slot) : myEmail) || '?').trim().charAt(0).toUpperCase() || '?';
+        ui.accName.value = slot ? nameOf(slot) : '';
         authNote('');
       }
       renderAccount();
     } catch (e) { /* тихо */ }
   }
   function bindMe(){
-    if (!myUserId) return;
-    if (state.meta.u1 === myUserId || state.meta.u2 === myUserId) { render(); return; }
-    if (!state.meta.u1) state.meta.u1 = myUserId;
-    else if (!state.meta.u2) state.meta.u2 = myUserId;
-    else { authNote('В этом списке уже два участника с другими аккаунтами'); return; }
+    if (!myUserId) return '';
+    if (state.meta.u1 === myUserId) return 'wife';
+    if (state.meta.u2 === myUserId) return 'me';
+    var free = [];
+    if (!state.meta.u1) free.push('wife');
+    if (!state.meta.u2) free.push('me');
+    if (!free.length) { authNote('В этом списке уже два участника с другими аккаунтами'); return ''; }
+    var slot = free[0];
+    if (free.length > 1) {
+      if (free.indexOf('wife') >= 0 && state.meta.n1 === 'Пользователь 1') slot = 'wife';
+      else if (free.indexOf('me') >= 0 && state.meta.n2 === 'Пользователь 2') slot = 'me';
+    }
+    if (slot === 'wife') state.meta.u1 = myUserId; else state.meta.u2 = myUserId;
     save(); pushMeta(); render();
+    askName();
+    return slot;
+  }
+  function askName(){
+    toggleAccount(true);
+    authNote('Проверьте имя: его видят оба участника.');
+    setTimeout(function(){
+      ui.accName.focus();
+      ui.accName.select();
+    }, 60);
+  }
+  function saveMyName(){
+    var slot = mySlot();
+    if (!slot) {
+      slot = bindMe();
+      if (!slot) { authNote('Сначала войдите, чтобы задать имя'); return; }
+    }
+    var value = String(ui.accName.value || '').trim().slice(0, 24);
+    if (!value) value = 'Пользователь ' + (slot === 'wife' ? 1 : 2);
+    if (slot === 'wife') state.meta.n1 = value; else state.meta.n2 = value;
+    ui.accName.value = value;
+    save(); pushMeta(); render();
+    toggleAccount(false);
+    showToast('Имя сохранено: ' + value);
   }
   async function doAuth(mode){
     if (!sb) { authNote('Облако недоступно'); return; }
@@ -1464,8 +1507,9 @@
       }
       ui.authPass.value = '';
       await updateAuthUI();
-      bindMe();
+      var slot = bindMe();
       render();
+      if (slot) askName();
     } catch (e) {
       authNote(authMessage(e));
     }
@@ -1481,6 +1525,10 @@
     } catch (e) { authNote(authMessage(e)); }
   });
   ui.accountBtn.addEventListener('click', function(){ toggleAccount(); });
+  ui.accNameSave.addEventListener('click', saveMyName);
+  ui.accName.addEventListener('keydown', function(e){
+    if (e.key === 'Enter') { e.preventDefault(); saveMyName(); }
+  });
   document.addEventListener('click', function(e){
     if (ui.accountPanel.hidden) return;
     if (ui.accountPanel.contains(e.target) || ui.accountBtn.contains(e.target)) return;
