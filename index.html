@@ -56,10 +56,19 @@
   .weeknav button{background:none;border:0;color:var(--muted);font:inherit;font-size:14px;padding:7px 9px;border-radius:8px;cursor:pointer;line-height:1}
   .weeknav button:hover{background:#2a2320;color:var(--text)}
   .weeknav #prev,.weeknav #next{font-size:19px;padding:4px 11px 7px}
-  .weeknav .weeklabel{font-size:12.5px;color:#cbbdb2;padding:0 8px;white-space:nowrap;min-width:112px;text-align:center}
+  .weeknav .weeklabel{font-size:12.5px;color:#cbbdb2;padding:7px 9px;white-space:nowrap;min-width:158px;text-align:center}
+  .weeknav .weeklabel::after{content:"⌄";font-size:11px;margin-left:7px;color:var(--dim)}
   .weeknav #todayBtn{font-size:12px;margin-left:2px;border-left:1px solid var(--line);border-radius:0 8px 8px 0;padding:7px 10px}
   .weeknav #todayBtn[disabled]{color:var(--dim);cursor:default;background:none}
-  button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+  button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+  .periodpanel{background:rgba(26,22,19,.96);border-bottom:1px solid var(--line)}
+  .periodpanel-inner{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:13px 20px}
+  .periodpanel label{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+  .periodpanel input,.periodpanel select{background:#15110f;border:1px solid var(--line2);color:var(--text);border-radius:9px;padding:7px 9px;font:inherit;font-size:13px}
+  .periodpanel input[type=number]{width:72px}
+  .periodpanel .btn{padding:9px 16px;font-size:13px}
+  .periodpanel .chip{padding:6px 11px}
 
   main{padding:26px 0 64px}
   .layout{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:22px;align-items:start}
@@ -76,7 +85,7 @@
   .owner::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
   .owner.wife{color:var(--wife);background:rgba(226,144,143,.09)}
   .owner.me{color:var(--me);background:rgba(131,187,170,.09)}
-  .dates{font-family:Georgia,serif;font-size:clamp(28px,4.6vw,38px);letter-spacing:.3px;margin-top:2px}
+  .dates{font-family:Georgia,serif;font-size:clamp(26px,4.4vw,36px);letter-spacing:.3px;margin-top:2px}
   .hint{color:var(--muted);font-size:13.5px;margin:0}
 
   .progress{margin:20px 0 0}
@@ -86,12 +95,12 @@
 
   .add{margin:20px 0 0}
   .field{display:grid;grid-template-columns:1fr auto;gap:10px}
-  input[type=text]{
+  input[type=text],input[type=email],input[type=password]{
     background:#15110f;border:1px solid var(--line2);color:var(--text);border-radius:11px;
     padding:12px 14px;font:inherit;font-size:15px;width:100%;min-width:0;transition:border-color .15s, box-shadow .15s;
   }
-  input[type=text]::placeholder{color:#7b6d63}
-  input[type=text]:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(227,168,87,.14)}
+  input[type=text]::placeholder,input[type=email]::placeholder,input[type=password]::placeholder{color:#7b6d63}
+  input[type=text]:focus,input[type=email]:focus,input[type=password]:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(227,168,87,.14)}
   .btn{background:var(--amber);color:#1d1405;border:0;border-radius:11px;padding:0 20px;font:inherit;font-weight:600;font-size:14.5px;cursor:pointer;transition:filter .15s, transform .06s;white-space:nowrap}
   .btn:hover{filter:brightness(1.07)}
   .btn:active{transform:translateY(1px)}
@@ -199,6 +208,7 @@
     .brand small{display:none}
     .weeknav{flex:1 1 100%;justify-content:space-between}
     .weeknav .weeklabel{flex:1 1 auto;min-width:0}
+    .periodpanel-inner{padding:11px 14px}
     main{padding:18px 0 48px}
     .card{padding:18px 16px 16px}
     .field{grid-template-columns:1fr}
@@ -222,14 +232,35 @@
         <small>По очереди выбираем, что смотреть и во что играть</small>
       </span>
     </a>
-    <nav class="weeknav" aria-label="Недели">
-      <button type="button" id="prev" aria-label="Предыдущая неделя" title="Предыдущая неделя">‹</button>
-      <span class="weeklabel" id="navDates">—</span>
-      <button type="button" id="next" aria-label="Следующая неделя" title="Следующая неделя">›</button>
-      <button type="button" id="todayBtn">Текущая</button>
+    <nav class="weeknav" aria-label="Периоды">
+      <button type="button" id="prev" aria-label="Предыдущий период" title="Предыдущий период">‹</button>
+      <button type="button" class="weeklabel" id="periodBtn" aria-expanded="false" title="Выбрать даты периода">—</button>
+      <button type="button" id="next" aria-label="Следующий период" title="Следующий период">›</button>
+      <button type="button" id="todayBtn">Текущий</button>
     </nav>
   </div>
 </header>
+
+<div class="periodpanel" id="periodPanel" hidden>
+  <div class="wrap periodpanel-inner">
+    <label for="periodStart">Начало
+      <input type="date" id="periodStart">
+    </label>
+    <div class="chips" id="dayChips" aria-label="Длина периода">
+      <button class="chip" type="button" data-days="1">1 день</button>
+      <button class="chip" type="button" data-days="2">2 дня</button>
+      <button class="chip" type="button" data-days="7">Неделя</button>
+    </div>
+    <label for="periodDays">Дней
+      <input type="number" id="periodDays" min="1" max="365" step="1">
+    </label>
+    <label for="periodTurn">Выбирает
+      <select id="periodTurn"></select>
+    </label>
+    <button class="btn" type="button" id="periodApply">Открыть</button>
+    <button class="ghost" type="button" id="periodClose">Закрыть</button>
+  </div>
+</div>
 
 <main class="wrap">
   <div class="banner" id="banner" hidden>
@@ -241,7 +272,7 @@
   <div class="layout">
     <section class="card">
       <div class="cardhead">
-        <span class="owner wife" id="owner">Выбирает жена</span>
+        <span class="owner wife" id="owner">Выбирает Пользователь 1</span>
         <h1 class="dates" id="dates">—</h1>
         <p class="hint" id="hint"></p>
       </div>
@@ -259,12 +290,12 @@
         <div class="chips" id="chips" role="group" aria-label="Тип"></div>
       </form>
 
-      <ul class="list" id="list" aria-label="Список на неделю"></ul>
+      <ul class="list" id="list" aria-label="Список на период"></ul>
       <div class="empty" id="empty">
         <div aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7.5 4.5v15M16.5 4.5v15M3 12h4.5M16.5 12H21"/></svg>
         </div>
-        <p>На эту неделю ещё ничего не выбрано.</p>
+        <p>На этот период ещё ничего не выбрано.</p>
         <p class="small">Напиши название выше — фильм, сериал, игра или что-то ещё.</p>
       </div>
 
@@ -296,11 +327,24 @@
           <input type="text" id="nameMe" maxlength="24" autocomplete="off">
         </div>
         <div class="sfield">
+          <label for="authEmail">Email для входа</label>
+          <input type="email" id="authEmail" autocomplete="email" placeholder="you@example.com">
+        </div>
+        <div class="sfield">
+          <label for="authPass">Пароль</label>
+          <input type="password" id="authPass" autocomplete="current-password" placeholder="минимум 6 символов">
+        </div>
+        <p class="muted" id="authNote">Войдите, чтобы приложение узнавало вас на телефоне и на компьютере.</p>
+        <div class="sactions">
+          <button class="btn2" type="button" id="authIn">Войти</button>
+          <button class="btn2" type="button" id="authUp">Зарегистрироваться</button>
+          <button class="btn2" type="button" id="authOut" hidden>Выйти</button>
+        </div>
+        <div class="sfield">
           <label for="listCode">Код вашего списка</label>
           <input type="text" id="listCode" readonly autocomplete="off">
         </div>
         <div class="sactions">
-          <button class="btn2" type="button" id="swapOrder">Поменять очерёдность</button>
           <button class="btn2" type="button" id="joinList">Подключиться по коду</button>
           <button class="btn2" type="button" id="rekeyList">Сменить код списка</button>
           <button class="btn2" type="button" id="newList">Создать новый список</button>
@@ -310,7 +354,7 @@
   </div>
 
   <details class="archive" id="archive" hidden>
-    <summary id="archiveLabel">Все недели</summary>
+    <summary id="archiveLabel">Все периоды</summary>
     <div class="archivebody" id="archiveBody"></div>
   </details>
 
@@ -342,11 +386,11 @@
 
   var BASE_WEEK = '2026-11-28';
   var LS_KEY = 'interest-week.v1';
-  var SB_URL = 'https://dylcuiwomrycthmbvonu.supabase.co';
-  var SB_KEY = 'sb_publishable_pnX2WOElEvgzuufVKzE9rQ_RcU_sIVh';
   var LS_QUEUE = 'interest-week.queue.v1';
   var LS_LIST = 'interest-week.list.v1';
   var LEGACY_LIST = 'main';
+  var SB_URL = 'https://dylcuiwomrycthmbvonu.supabase.co';
+  var SB_KEY = 'sb_publishable_pnX2WOElEvgzuufVKzE9rQ_RcU_sIVh';
   var MONTHS = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
   var ICONS = {
     movie: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7.5 4.5v15M16.5 4.5v15M3 12h4.5M16.5 12H21"/></svg>',
@@ -371,9 +415,12 @@
     list: $('#list'), empty: $('#empty'), carry: $('#carry'),
     who: $('#who'), stats: $('#stats'),
     archive: $('#archive'), archiveLabel: $('#archiveLabel'), archiveBody: $('#archiveBody'),
-    prev: $('#prev'), next: $('#next'), todayBtn: $('#todayBtn'), navDates: $('#navDates'),
+    prev: $('#prev'), next: $('#next'), todayBtn: $('#todayBtn'), navDates: $('#periodBtn'),
+    periodPanel: $('#periodPanel'), periodStart: $('#periodStart'), periodDays: $('#periodDays'),
+    dayChips: $('#dayChips'), periodTurn: $('#periodTurn'), periodApply: $('#periodApply'), periodClose: $('#periodClose'),
     share: $('#share'), exportBtn: $('#export'), importBtn: $('#import'), file: $('#file'),
-    nameWife: $('#nameWife'), nameMe: $('#nameMe'), swapOrder: $('#swapOrder'),
+    nameWife: $('#nameWife'), nameMe: $('#nameMe'),
+    authEmail: $('#authEmail'), authPass: $('#authPass'), authIn: $('#authIn'), authUp: $('#authUp'), authOut: $('#authOut'), authNote: $('#authNote'),
     listCode: $('#listCode'), joinList: $('#joinList'), rekeyList: $('#rekeyList'), newList: $('#newList'),
     banner: $('#banner'), bannerText: $('#bannerText'), bannerImport: $('#bannerImport'), bannerClose: $('#bannerClose'),
     storageNote: $('#storageNote'), toast: $('#toast'), toastText: $('#toastText'), toastUndo: $('#toastUndo'),
@@ -381,21 +428,24 @@
   };
 
   var storageOK = true;
-  var state = { names: { wife: 'Пользователь 1', me: 'Пользователь 2' }, swap: 0, items: [] };
+  var state = {
+    meta: { u1: '', u2: '', n1: 'Пользователь 1', n2: 'Пользователь 2', d: 7 },
+    periods: {},
+    items: []
+  };
   var selectedType = 'movie';
-  var today = new Date();
-  var todayISO = iso(today);
-  var viewWeek = isoWeekStart(today);
+  var todayISO = iso(new Date());
+  var viewStart = todayISO;
   var lastRemoved = null;
   var toastTimer = 0;
   var pendingShared = null;
-
   var sb = null;
   var syncQueue = [];
   var flushing = false;
   var booted = false;
   var listCode = '';
   var firstRun = false;
+  var myUserId = '';
 
   function validCode(s){ return /^[a-z0-9]{2,24}$/.test(String(s || '')); }
   function randomCode(){
@@ -405,6 +455,8 @@
   }
   function listPrefix(){ return listCode + '-'; }
   function inList(id){ return String(id).indexOf(listPrefix()) === 0; }
+  function metaId(){ return listCode + '-m'; }
+  function periodId(start){ return listCode + '-p' + start; }
   function saveListCode(){
     try { localStorage.setItem(LS_LIST, listCode); } catch (e) { /* только в памяти */ }
   }
@@ -428,6 +480,34 @@
     var d = new Date();
     return pad(d.getHours()) + ':' + pad(d.getMinutes());
   }
+
+  function defaultMeta(){ return { u1: '', u2: '', n1: 'Пользователь 1', n2: 'Пользователь 2', d: 7 }; }
+  function clampDays(n){
+    var v = Math.round(Number(n));
+    if (!isFinite(v)) v = 7;
+    return Math.min(Math.max(v, 1), 365);
+  }
+  function parseMeta(text){
+    try {
+      var o = JSON.parse(String(text || '{}'));
+      if (o && typeof o === 'object') {
+        return {
+          u1: String(o.u1 || ''),
+          u2: String(o.u2 || ''),
+          n1: String(o.n1 || 'Пользователь 1').slice(0, 24) || 'Пользователь 1',
+          n2: String(o.n2 || 'Пользователь 2').slice(0, 24) || 'Пользователь 2',
+          d: clampDays(o.d || 7)
+        };
+      }
+    } catch (e) { /* старый формат */ }
+    return defaultMeta();
+  }
+  function parsePeriod(text, start){
+    var m = /^d(\d{1,3})t([01])$/.exec(String(text || ''));
+    return { start: start, days: m ? clampDays(m[1]) : 7, turn: m ? Number(m[2]) : 0 };
+  }
+  function periodTitle(p){ return 'd' + p.days + 't' + (p.turn ? 1 : 0); }
+
   function rowToItem(r){
     return {
       id: String(r.id),
@@ -450,6 +530,49 @@
       created: Number(i.created) || 0
     };
   }
+  function periodRow(start){
+    var p = state.periods[start];
+    return { id: periodId(start), week: start, title: periodTitle(p), type: 'other', done: false, rating: 0, created: 0 };
+  }
+  function metaRow(){
+    return { id: metaId(), week: viewStart || todayISO, title: JSON.stringify(state.meta), type: 'other', done: false, rating: 0, created: 0 };
+  }
+  function classify(r){
+    var id = String(r.id || '');
+    if (id === metaId()) return { kind: 'meta', value: parseMeta(r.title) };
+    var pre = listCode + '-p';
+    if (id.indexOf(pre) === 0) {
+      var s = id.slice(pre.length);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return { kind: 'period', start: s, value: parsePeriod(r.title, s) };
+    }
+    return { kind: 'item', value: rowToItem(r) };
+  }
+  function applyRow(r, del){
+    var id = String(r.id || '');
+    if (!inList(id)) return 'skip';
+    var c = classify(r);
+    if (c.kind === 'meta') {
+      if (del) state.meta = defaultMeta();
+      else state.meta = c.value;
+      return 'meta';
+    }
+    if (c.kind === 'period') {
+      if (del) delete state.periods[c.start];
+      else state.periods[c.start] = c.value;
+      return 'period';
+    }
+    var it = c.value;
+    if (del) {
+      state.items = state.items.filter(function(i){ return i.id !== it.id; });
+      return 'item';
+    }
+    for (var i = 0; i < state.items.length; i++) {
+      if (state.items[i].id === it.id) { state.items[i] = it; return 'item'; }
+    }
+    state.items.push(it);
+    return 'item';
+  }
+
   function loadQueue(){
     try {
       var raw = localStorage.getItem(LS_QUEUE);
@@ -532,20 +655,33 @@
       setStatus('err', bootMessage(e));
     }
   }
-  function pull(){
-    return (async function(){
-      var res = await sb.from('items').select('id,week,title,type,done,rating,created').like('id', listPrefix() + '%');
-      if (res.error) throw res.error;
-      var map = {};
-      (res.data || []).forEach(function(r){ if (inList(r.id)) map[r.id] = rowToItem(r); });
-      syncQueue.forEach(function(op){
-        if (op.op === 'delete') { if (inList(op.id)) delete map[op.id]; }
-        else if (inList(op.row.id)) map[op.row.id] = rowToItem(op.row);
-      });
-      state.items = Object.keys(map).map(function(k){ return map[k]; });
-      save();
-      render();
-    })();
+
+  async function pull(){
+    var res = await sb.from('items').select('id,week,title,type,done,rating,created').like('id', listPrefix() + '%');
+    if (res.error) throw res.error;
+    var localMeta = state.meta;
+    var sawMeta = false;
+    state.items = [];
+    state.periods = {};
+    state.meta = localMeta;
+    (res.data || []).forEach(function(r){
+      if (String(r.id) === metaId()) sawMeta = true;
+      applyRow(r, false);
+    });
+    syncQueue.forEach(function(op){
+      var id = op.op === 'delete' ? op.id : op.row.id;
+      if (!inList(id)) return;
+      if (op.op === 'delete') applyRow({ id: id, week: '', title: '', type: 'other', done: false, rating: 0, created: 0 }, true);
+      else applyRow(op.row, false);
+    });
+    if (!sawMeta && hasLocalMeta()) pushMeta();
+    save();
+    render();
+  }
+  function hasLocalMeta(){
+    var d = defaultMeta();
+    return !!(state.meta.u1 || state.meta.u2 ||
+      state.meta.n1 !== d.n1 || state.meta.n2 !== d.n2 || state.meta.d !== d.d);
   }
   function subscribe(){
     sb.channel('items-live')
@@ -553,16 +689,10 @@
         if (p.eventType === 'DELETE') {
           var gone = p.old && p.old.id;
           if (!gone || !inList(gone)) return;
-          state.items = state.items.filter(function(i){ return i.id !== gone; });
+          applyRow({ id: gone, week: '', title: '', type: 'other', done: false, rating: 0, created: 0 }, true);
         } else {
           if (!p.new || !inList(p.new.id)) return;
-          var it = rowToItem(p.new);
-          var found = -1;
-          for (var i = 0; i < state.items.length; i++) {
-            if (state.items[i].id === it.id) { found = i; break; }
-          }
-          if (found >= 0) state.items[found] = it;
-          else state.items.push(it);
+          applyRow(p.new, false);
         }
         save();
         render();
@@ -599,9 +729,12 @@
           if (!known[i.id]) enqueue({ op: 'upsert', row: itemToRow(i) });
         });
         firstRun = false;
-      } else {
-        await pull();
       }
+      await pull();
+      await updateAuthUI();
+      bindMe();
+      viewStart = currentStart();
+      render();
       flush();
       subscribe();
       booted = true;
@@ -622,10 +755,19 @@
     items.forEach(function(i){ enqueue({ op: 'upsert', row: itemToRow(i) }); });
     flush();
   }
+  function pushPeriod(start){
+    if (!state.periods[start]) return;
+    enqueue({ op: 'upsert', row: periodRow(start) });
+    flush();
+  }
+  function pushMeta(){
+    enqueue({ op: 'upsert', row: metaRow() });
+    flush();
+  }
 
   function pad(n){ return String(n).padStart(2, '0'); }
   function iso(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
-  function parseISO(s){ var p = s.split('-'); return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])); }
+  function parseISO(s){ var p = String(s).split('-'); return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])); }
   function addDays(d, n){ var c = new Date(d.getFullYear(), d.getMonth(), d.getDate()); c.setDate(c.getDate() + n); return c; }
   function isoWeekStart(d){
     var c = new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -635,16 +777,69 @@
   function weekIndex(weekISO){
     return Math.round((parseISO(weekISO) - parseISO(BASE_WEEK)) / 604800000);
   }
-  function ownerOf(weekISO){
-    var n = weekIndex(weekISO) + (state.swap ? 1 : 0);
-    return (((n % 2) + 2) % 2) === 0 ? 'wife' : 'me';
+  function periodDays(start){
+    var p = state.periods[start];
+    return p ? clampDays(p.days) : 7;
   }
-  function nameOf(key){ return state.names[key] || (key === 'wife' ? 'Пользователь 1' : 'Пользователь 2'); }
-  function ownerPhrase(key){ return 'Выбирает ' + nameOf(key); }
+  function periodEnd(start){
+    return iso(addDays(parseISO(start), periodDays(start) - 1));
+  }
+  function containsDate(start, d){
+    return start <= d && d <= periodEnd(start);
+  }
+  function allStarts(){
+    var seen = {}, out = [];
+    Object.keys(state.periods).forEach(function(s){ seen[s] = true; });
+    state.items.forEach(function(i){ if (i.week) seen[i.week] = true; });
+    Object.keys(seen).forEach(function(s){ if (/^\d{4}-\d{2}-\d{2}$/.test(s)) out.push(s); });
+    return out.sort();
+  }
+  function currentStart(){
+    var t = iso(new Date()), best = '', prev = '';
+    allStarts().forEach(function(s){
+      if (containsDate(s, t) && (!best || s > best)) best = s;
+      if (s <= t && (!prev || s > prev)) prev = s;
+    });
+    return best || prev || t;
+  }
+  function turnOf(start){
+    var p = state.periods[start];
+    if (p) return p.turn ? 1 : 0;
+    return (((weekIndex(start) % 2) + 2) % 2) === 0 ? 0 : 1;
+  }
+  function ownerOf(start){ return turnOf(start) === 0 ? 'wife' : 'me'; }
+  function nextTurn(start){
+    var prev = '';
+    Object.keys(state.periods).forEach(function(s){ if (s < start && (!prev || s > prev)) prev = s; });
+    if (!prev) return 0;
+    return 1 - turnOf(prev);
+  }
+  function ensurePeriod(start){
+    if (state.periods[start]) return state.periods[start];
+    var p = { start: start, days: clampDays(state.meta.d || 7), turn: nextTurn(start) };
+    state.periods[start] = p;
+    return p;
+  }
+  function nameOf(key){ return key === 'wife' ? state.meta.n1 : state.meta.n2; }
+  function mySlot(){
+    if (!myUserId) return '';
+    if (state.meta.u1 === myUserId) return 'wife';
+    if (state.meta.u2 === myUserId) return 'me';
+    return '';
+  }
+  function ownerPhrase(start){
+    var key = ownerOf(start);
+    return mySlot() === key ? 'Выбираете вы' : 'Выбирает ' + nameOf(key);
+  }
   function fmtDay(d){ return d.getDate() + ' ' + MONTHS[d.getMonth()]; }
-  function fmtRange(weekISO){
-    var s = parseISO(weekISO);
-    return fmtDay(s) + ' — ' + fmtDay(addDays(s, 6));
+  function fmtRange(start){
+    var s = parseISO(start), days = periodDays(start);
+    if (days === 1) return fmtDay(s);
+    return fmtDay(s) + ' — ' + fmtDay(addDays(s, days - 1));
+  }
+  function fmtPeriod(start){
+    var days = periodDays(start);
+    return fmtRange(start) + ' · ' + days + ' ' + plural(days, ['день', 'дня', 'дней']);
   }
   function plural(n, forms){
     var a = Math.abs(n) % 100, b = a % 10;
@@ -655,11 +850,6 @@
   }
   function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 
-  function b64encode(str){
-    var bytes = new TextEncoder().encode(str), bin = '';
-    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  }
   function b64decode(str){
     var b = str.replace(/-/g, '+').replace(/_/g, '/');
     var bin = atob(b + '==='.slice((b.length + 3) % 4));
@@ -671,31 +861,37 @@
   function load(){
     try {
       var raw = localStorage.getItem(LS_KEY);
-      if (raw) {
-        var p = JSON.parse(raw);
-        if (p && Array.isArray(p.items)) {
-          state.items = p.items.filter(function(i){ return i && typeof i.title === 'string' && typeof i.week === 'string'; });
-          if (p.names && typeof p.names.wife === 'string' && typeof p.names.me === 'string') {
-            state.names = {
-              wife: p.names.wife === 'Жена' ? 'Пользователь 1' : p.names.wife,
-              me: p.names.me === 'Я' ? 'Пользователь 2' : p.names.me
-            };
+      if (!raw) return;
+      var p = JSON.parse(raw);
+      if (!p) return;
+      if (Array.isArray(p.items)) {
+        state.items = p.items.filter(function(i){ return i && typeof i.title === 'string' && typeof i.week === 'string'; });
+      }
+      if (p.periods && typeof p.periods === 'object') {
+        Object.keys(p.periods).forEach(function(k){
+          var v = p.periods[k];
+          if (v && /^\d{4}-\d{2}-\d{2}$/.test(k)) {
+            state.periods[k] = { start: k, days: clampDays(v.days), turn: v.turn ? 1 : 0 };
           }
-          if (p.swap) state.swap = 1;
-        }
+        });
+      }
+      if (p.meta && typeof p.meta === 'object') {
+        state.meta = parseMeta(JSON.stringify(p.meta));
+      } else if (p.names && typeof p.names === 'object') {
+        state.meta.n1 = p.names.wife === 'Жена' ? 'Пользователь 1' : (String(p.names.wife || '').slice(0, 24) || 'Пользователь 1');
+        state.meta.n2 = p.names.me === 'Я' ? 'Пользователь 2' : (String(p.names.me || '').slice(0, 24) || 'Пользователь 2');
       }
     } catch (e) { storageOK = false; }
   }
   function save(){
     if (!storageOK) return;
     try {
-      localStorage.setItem(LS_KEY, JSON.stringify({ version: 1, names: state.names, swap: state.swap, items: state.items }));
+      localStorage.setItem(LS_KEY, JSON.stringify({ version: 2, meta: state.meta, periods: state.periods, items: state.items }));
     } catch (e) {
       storageOK = false;
       ui.storageNote.hidden = false;
     }
   }
-
   function normalizeItemIds(){
     var pre = listPrefix(), changed = false;
     state.items.forEach(function(i){
@@ -731,25 +927,23 @@
     return node;
   }
 
-  function weekItems(week){
-    return state.items.filter(function(i){ return i.week === week; })
+  function itemsOf(start){
+    return state.items.filter(function(i){ return i.week === start; })
       .sort(function(a, b){
         if (!!a.done !== !!b.done) return a.done ? 1 : -1;
         return (a.created || 0) - (b.created || 0);
       });
   }
 
-  function hintText(week){
-    var cur = isoWeekStart(new Date());
-    if (week === cur) {
-      var end = addDays(parseISO(week), 6);
-      var left = Math.round((end - parseISO(todayISO)) / 86400000) + 1;
+  function hintText(start){
+    var t = iso(new Date());
+    var end = periodEnd(start);
+    if (start <= t && t <= end) {
+      var left = Math.round((parseISO(end) - parseISO(t)) / 86400000) + 1;
       return 'Идёт сейчас · осталось ' + left + ' ' + plural(left, ['день', 'дня', 'дней']);
     }
-    if (week < cur) return 'Неделя завершена';
-    var gap = weekIndex(week) - weekIndex(cur);
-    if (gap === 1) return 'Следующая неделя · старт ' + fmtDay(parseISO(week));
-    return 'Начнётся ' + fmtDay(parseISO(week));
+    if (start > t) return 'Начнётся ' + fmtDay(parseISO(start));
+    return 'Период завершён';
   }
 
   function itemRow(item){
@@ -815,25 +1009,24 @@
   }
 
   function render(){
-    var week = viewWeek;
-    var owner = ownerOf(week);
-    var items = weekItems(week);
+    var start = viewStart;
+    var owner = ownerOf(start);
+    var items = itemsOf(start);
     var done = items.filter(function(i){ return i.done; }).length;
-    var cur = isoWeekStart(new Date());
     var pct = items.length ? Math.round(done / items.length * 100) : 0;
 
     ui.owner.className = 'owner ' + owner;
-    ui.owner.textContent = ownerPhrase(owner);
-    ui.dates.textContent = fmtRange(week);
-    ui.hint.textContent = hintText(week);
-    ui.navDates.textContent = fmtRange(week);
+    ui.owner.textContent = ownerPhrase(start);
+    ui.dates.textContent = fmtRange(start);
+    ui.hint.textContent = hintText(start);
+    ui.navDates.textContent = fmtRange(start);
     ui.count.textContent = items.length
       ? done + ' из ' + items.length + ' ' + plural(items.length, ['пункт', 'пункта', 'пунктов']) + ' готово'
       : 'Пока ничего не выбрано';
     ui.percent.textContent = items.length ? pct + '%' : '';
     ui.bar.style.width = pct + '%';
     ui.barWrap.setAttribute('aria-valuenow', String(pct));
-    ui.todayBtn.disabled = (week === cur);
+    ui.todayBtn.disabled = (start === currentStart());
 
     ui.list.replaceChildren.apply(ui.list, items.map(itemRow));
     ui.empty.hidden = items.length > 0;
@@ -841,25 +1034,28 @@
     var undone = items.length - done;
     ui.carry.hidden = undone === 0;
     if (undone > 0) {
-      ui.carry.textContent = 'Перенести ' + undone + ' ' + plural(undone, ['пункт', 'пункта', 'пунктов']) + ' на следующую неделю';
+      ui.carry.textContent = 'Перенести ' + undone + ' ' + plural(undone, ['пункт', 'пункта', 'пунктов']) + ' на следующий период';
     }
 
     renderWho();
     renderStats();
     renderArchive();
+    syncPeriodPanel();
   }
 
   function renderWho(){
-    var cur = isoWeekStart(new Date());
+    var cur = currentStart();
     var curOwner = ownerOf(cur);
+    var mine = mySlot();
     var rows = ['wife', 'me'].map(function(key){
       var active = key === curOwner;
       var label;
       if (active) {
-        label = 'сейчас';
+        label = mine === key ? 'сейчас · вы' : 'сейчас';
       } else {
-        var w = addDays(parseISO(cur), 7);
-        label = 'с ' + fmtDay(w);
+        var next = '';
+        allStarts().forEach(function(s){ if (s > cur && !next && ownerOf(s) === key) next = s; });
+        label = next ? 'с ' + fmtDay(parseISO(next)) : 'позже';
       }
       return el('div', { class: 'who-row ' + key + (active ? ' active' : '') },
         el('span', { class: 'dot' }),
@@ -875,31 +1071,30 @@
     var done = state.items.filter(function(i){ return i.done; }).length;
     var rated = state.items.filter(function(i){ return i.rating > 0; });
     var avg = rated.length ? (rated.reduce(function(s, i){ return s + i.rating; }, 0) / rated.length) : 0;
-    var weeks = {};
-    state.items.forEach(function(i){ weeks[i.week] = true; });
+    var periods = allStarts().length;
 
     ui.stats.replaceChildren.apply(ui.stats, [
       el('div', { class: 'stat' }, el('b', { text: String(total) }), el('span', { text: 'пунктов всего' })),
       el('div', { class: 'stat' }, el('b', { text: String(done) }), el('span', { text: 'отмечено' })),
       el('div', { class: 'stat' }, el('b', { text: avg ? avg.toFixed(1).replace('.', ',') : '—' }), el('span', { text: 'средняя оценка' })),
-      el('div', { class: 'stat' }, el('b', { text: String(Object.keys(weeks).length) }), el('span', { text: 'недель в списке' }))
+      el('div', { class: 'stat' }, el('b', { text: String(periods) }), el('span', { text: 'периодов в списке' }))
     ]);
   }
 
   function renderArchive(){
-    var weeks = [];
-    state.items.forEach(function(i){ if (i.week !== viewWeek && weeks.indexOf(i.week) < 0) weeks.push(i.week); });
-    weeks.sort().reverse();
+    var starts = allStarts().filter(function(s){
+      return s !== viewStart && state.items.some(function(i){ return i.week === s; });
+    }).reverse();
 
-    if (!weeks.length) { ui.archive.hidden = true; return; }
+    if (!starts.length) { ui.archive.hidden = true; return; }
     ui.archive.hidden = false;
-    ui.archiveLabel.textContent = 'Все недели · ' + weeks.length;
+    ui.archiveLabel.textContent = 'Все периоды · ' + starts.length;
 
-    ui.archiveBody.replaceChildren.apply(ui.archiveBody, weeks.map(function(w){
-      var items = state.items.filter(function(i){ return i.week === w; })
+    ui.archiveBody.replaceChildren.apply(ui.archiveBody, starts.map(function(start){
+      var items = state.items.filter(function(i){ return i.week === start; })
         .sort(function(a, b){ return (a.created || 0) - (b.created || 0); });
       var doneCount = items.filter(function(i){ return i.done; }).length;
-      var owner = ownerOf(w);
+      var owner = ownerOf(start);
 
       var rows = items.map(function(i){
         var type = TYPES.filter(function(t){ return t.id === i.type; })[0] || TYPES[3];
@@ -912,7 +1107,7 @@
 
       return el('div', null,
         el('div', { class: 'awhead' },
-          el('span', { class: 'awdate', text: fmtRange(w) }),
+          el('span', { class: 'awdate', text: fmtRange(start) }),
           el('span', { class: 'awowner ' + owner, text: nameOf(owner) }),
           el('span', { class: 'awcount', text: doneCount + '/' + items.length })
         ),
@@ -935,29 +1130,116 @@
         }
       });
     }));
+    Array.prototype.forEach.call(ui.dayChips.children, function(b){
+      b.addEventListener('click', function(){
+        ui.periodDays.value = b.dataset.days;
+        syncDayChips();
+      });
+    });
+  }
+
+  function syncDayChips(){
+    var cur = String(clampDays(ui.periodDays.value));
+    Array.prototype.forEach.call(ui.dayChips.children, function(b){
+      b.setAttribute('aria-pressed', String(b.dataset.days === cur));
+    });
   }
 
   function addItem(title){
     var value = String(title || '').trim();
     if (!value) { ui.title.focus(); return; }
-    var item = { id: listPrefix() + uid(), week: viewWeek, title: value, type: selectedType, done: false, rating: 0, created: Date.now() };
+    ensurePeriod(viewStart);
+    var item = { id: listPrefix() + uid(), week: viewStart, title: value, type: selectedType, done: false, rating: 0, created: Date.now() };
     state.items.push(item);
     ui.title.value = '';
-    save(); render(); pushItem(item);
+    save(); render(); pushPeriod(viewStart); pushItem(item);
     ui.title.focus();
   }
 
+  function stepPeriod(dir){
+    var starts = allStarts();
+    if (dir > 0) {
+      var nx = '';
+      starts.forEach(function(s){ if (s > viewStart && (!nx || s < nx)) nx = s; });
+      viewStart = nx || iso(addDays(parseISO(viewStart), periodDays(viewStart)));
+    } else {
+      var pv = '';
+      starts.forEach(function(s){ if (s < viewStart && (!pv || s > pv)) pv = s; });
+      viewStart = pv || iso(addDays(parseISO(viewStart), -periodDays(viewStart)));
+    }
+    render();
+  }
+
+  function syncPeriodPanel(){
+    if (ui.periodPanel.hidden) return;
+    if (!ui.periodStart.value) ui.periodStart.value = viewStart;
+    rebuildTurnSelect();
+    ui.periodTurn.value = String(turnOf(viewStart));
+  }
+  function rebuildTurnSelect(){
+    var cur = ui.periodTurn.value;
+    ui.periodTurn.replaceChildren.apply(ui.periodTurn, [
+      el('option', { value: '0', text: nameOf('wife') }),
+      el('option', { value: '1', text: nameOf('me') })
+    ]);
+    if (cur) ui.periodTurn.value = cur;
+  }
+  function openPeriodPanel(){
+    ui.periodStart.value = viewStart;
+    ui.periodDays.value = String(periodDays(viewStart));
+    rebuildTurnSelect();
+    ui.periodTurn.value = String(turnOf(viewStart));
+    syncDayChips();
+    ui.periodPanel.hidden = false;
+    ui.navDates.setAttribute('aria-expanded', 'true');
+  }
+  function closePeriodPanel(){
+    ui.periodPanel.hidden = true;
+    ui.navDates.setAttribute('aria-expanded', 'false');
+    ui.periodStart.value = '';
+  }
+
   ui.form.addEventListener('submit', function(e){ e.preventDefault(); addItem(ui.title.value); });
-  ui.prev.addEventListener('click', function(){ viewWeek = iso(addDays(parseISO(viewWeek), -7)); render(); });
-  ui.next.addEventListener('click', function(){ viewWeek = iso(addDays(parseISO(viewWeek), 7)); render(); });
-  ui.todayBtn.addEventListener('click', function(){ viewWeek = isoWeekStart(new Date()); render(); });
+  ui.prev.addEventListener('click', function(){ stepPeriod(-1); });
+  ui.next.addEventListener('click', function(){ stepPeriod(1); });
+  ui.todayBtn.addEventListener('click', function(){ viewStart = currentStart(); render(); });
+  ui.navDates.addEventListener('click', function(){
+    if (ui.periodPanel.hidden) openPeriodPanel(); else closePeriodPanel();
+  });
+  ui.periodClose.addEventListener('click', closePeriodPanel);
+
+  ui.periodStart.addEventListener('input', function(){
+    var v = ui.periodStart.value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+    var p = state.periods[v];
+    ui.periodDays.value = String(p ? p.days : clampDays(state.meta.d || 7));
+    rebuildTurnSelect();
+    ui.periodTurn.value = String(p ? p.turn : nextTurn(v));
+    syncDayChips();
+  });
+  ui.periodDays.addEventListener('input', syncDayChips);
+
+  ui.periodApply.addEventListener('click', function(){
+    var start = ui.periodStart.value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) { showToast('Выберите дату начала'); return; }
+    var days = clampDays(ui.periodDays.value);
+    var turn = ui.periodTurn.value === '1' ? 1 : 0;
+    var p = state.periods[start];
+    if (p) { p.days = days; p.turn = turn; }
+    else { state.periods[start] = { start: start, days: days, turn: turn }; }
+    state.meta.d = days;
+    viewStart = start;
+    save(); render(); pushPeriod(start); pushMeta();
+    closePeriodPanel();
+  });
 
   ui.carry.addEventListener('click', function(){
-    var next = iso(addDays(parseISO(viewWeek), 7));
+    var next = iso(addDays(parseISO(viewStart), periodDays(viewStart)));
+    ensurePeriod(next);
     var moved = [];
-    state.items.forEach(function(i){ if (i.week === viewWeek && !i.done) { i.week = next; moved.push(i); } });
+    state.items.forEach(function(i){ if (i.week === viewStart && !i.done) { i.week = next; moved.push(i); } });
     if (!moved.length) return;
-    save(); render(); pushMany(moved);
+    save(); render(); pushPeriod(next); pushMany(moved);
     showToast('Перенесено на ' + fmtRange(next) + ': ' + moved.length);
   });
 
@@ -988,7 +1270,7 @@
   }
 
   ui.exportBtn.addEventListener('click', function(){
-    var data = JSON.stringify({ version: 1, exported: new Date().toISOString(), names: state.names, items: state.items }, null, 2);
+    var data = JSON.stringify({ version: 2, exported: new Date().toISOString(), meta: state.meta, periods: state.periods, items: state.items }, null, 2);
     var blob = new Blob([data], { type: 'application/json' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
@@ -1011,10 +1293,19 @@
         var parsed = JSON.parse(String(reader.result));
         var incoming = Array.isArray(parsed) ? parsed : (parsed && parsed.items);
         if (!Array.isArray(incoming)) throw new Error('format');
-        if (parsed.names && typeof parsed.names.wife === 'string') {
-          state.names = { wife: parsed.names.wife.slice(0, 24), me: String(parsed.names.me || 'Я').slice(0, 24) };
-          ui.nameWife.value = state.names.wife;
-          ui.nameMe.value = state.names.me;
+        if (parsed.meta && typeof parsed.meta === 'object') {
+          state.meta = parseMeta(JSON.stringify(parsed.meta));
+          ui.nameWife.value = state.meta.n1;
+          ui.nameMe.value = state.meta.n2;
+          pushMeta();
+        }
+        if (parsed.periods && typeof parsed.periods === 'object') {
+          Object.keys(parsed.periods).forEach(function(k){
+            var v = parsed.periods[k];
+            if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+            state.periods[k] = { start: k, days: clampDays(v.days), turn: v.turn ? 1 : 0 };
+            pushPeriod(k);
+          });
         }
         var added = mergeItems(incoming);
         save(); render(); pushMany(state.items);
@@ -1033,55 +1324,132 @@
   });
 
   ui.nameWife.addEventListener('change', function(){
-    state.names.wife = ui.nameWife.value.trim().slice(0, 24) || 'Пользователь 1';
-    ui.nameWife.value = state.names.wife;
-    save(); render();
+    state.meta.n1 = ui.nameWife.value.trim().slice(0, 24) || 'Пользователь 1';
+    ui.nameWife.value = state.meta.n1;
+    save(); render(); pushMeta();
   });
   ui.nameMe.addEventListener('change', function(){
-    state.names.me = ui.nameMe.value.trim().slice(0, 24) || 'Пользователь 2';
-    ui.nameMe.value = state.names.me;
-    save(); render();
+    state.meta.n2 = ui.nameMe.value.trim().slice(0, 24) || 'Пользователь 2';
+    ui.nameMe.value = state.meta.n2;
+    save(); render(); pushMeta();
   });
-  ui.swapOrder.addEventListener('click', function(){
-    state.swap = state.swap ? 0 : 1;
-    save(); render();
-    showToast('Очерёдность изменена');
+
+  function authNote(msg){ ui.authNote.textContent = msg; }
+  function authMessage(e){
+    var m = String((e && (e.message || e.msg)) || 'Не получилось');
+    if (/invalid login credentials/i.test(m)) return 'Неверный email или пароль';
+    if (/email not confirmed/i.test(m)) return 'Email не подтверждён — откройте письмо и подтвердите';
+    if (/already registered|already exists|user already/i.test(m)) return 'Такая почта уже зарегистрирована — войдите';
+    if (/rate limit|too many/i.test(m)) return 'Слишком много попыток, попробуйте позже';
+    if (/signups not allowed/i.test(m)) return 'Регистрация по email отключена в настройках Supabase';
+    if (/password/i.test(m) && /least/i.test(m)) return 'Пароль слишком короткий — минимум 6 символов';
+    return m;
+  }
+  async function updateAuthUI(){
+    if (!sb) return;
+    try {
+      var s = await sb.auth.getSession();
+      var sess = s && s.data && s.data.session;
+      var user = sess && sess.user;
+      var anon = !user || user.is_anonymous;
+      myUserId = anon ? '' : user.id;
+      ui.authOut.hidden = anon;
+      if (anon) {
+        authNote('Вход не выполнен — список работает и так, но устройство вас не узнаёт.');
+      } else {
+        authNote('Вы вошли как ' + (user.email || 'пользователь'));
+        if (user.email) ui.authEmail.value = user.email;
+      }
+    } catch (e) { /* тихо */ }
+  }
+  function bindMe(){
+    if (!myUserId) return;
+    if (state.meta.u1 === myUserId || state.meta.u2 === myUserId) { render(); return; }
+    if (!state.meta.u1) state.meta.u1 = myUserId;
+    else if (!state.meta.u2) state.meta.u2 = myUserId;
+    else { authNote('В этом списке уже два участника с другими аккаунтами'); return; }
+    save(); pushMeta(); render();
+  }
+  async function doAuth(mode){
+    if (!sb) { authNote('Облако недоступно'); return; }
+    var email = ui.authEmail.value.trim();
+    var pass = ui.authPass.value;
+    if (!email || !pass) { authNote('Укажите email и пароль'); return; }
+    if (pass.length < 6) { authNote('Пароль слишком короткий — минимум 6 символов'); return; }
+    try {
+      var r = mode === 'up'
+        ? await sb.auth.signUp({ email: email, password: pass })
+        : await sb.auth.signInWithPassword({ email: email, password: pass });
+      if (r.error) { authNote(authMessage(r.error)); return; }
+      if (mode === 'up' && r.data && !r.data.session) {
+        authNote('Регистрация создана. Подтвердите адрес по ссылке из письма и нажмите «Войти».');
+        return;
+      }
+      ui.authPass.value = '';
+      await updateAuthUI();
+      bindMe();
+      render();
+    } catch (e) {
+      authNote(authMessage(e));
+    }
+  }
+  ui.authIn.addEventListener('click', function(){ doAuth('in'); });
+  ui.authUp.addEventListener('click', function(){ doAuth('up'); });
+  ui.authOut.addEventListener('click', async function(){
+    try {
+      await sb.auth.signOut();
+      await ensureSession();
+      await updateAuthUI();
+      render();
+    } catch (e) { authNote(authMessage(e)); }
   });
 
   function switchList(code){
     listCode = code;
     saveListCode();
     state.items = [];
+    state.periods = {};
+    state.meta = defaultMeta();
+    myUserId = '';
     lastRemoved = null;
     clearTimeout(toastTimer);
     ui.toast.hidden = true;
+    viewStart = iso(new Date());
     save(); render();
     ui.listCode.value = listCode;
+    ui.nameWife.value = state.meta.n1;
+    ui.nameMe.value = state.meta.n2;
     if (sb && booted) {
       setStatus('busy', 'Загружаю список…');
-      pull().then(function(){ flush(); }, function(e){ setStatus('err', bootMessage(e)); });
+      pull().then(async function(){
+        await updateAuthUI();
+        bindMe();
+        viewStart = currentStart();
+        render(); flush();
+      }, function(e){ setStatus('err', bootMessage(e)); });
     }
   }
 
   function rekeyList(code){
     var oldPre = listPrefix();
+    var oldItemIds = state.items.map(function(i){ return i.id; });
+    var oldPeriodIds = Object.keys(state.periods).map(function(s){ return periodId(s); });
+    var oldMetaId = metaId();
     var pre = code + '-';
-    var moved = state.items.map(function(i){
-      return {
-        oldId: i.id,
-        item: {
-          id: pre + String(i.id).slice(oldPre.length), week: i.week, title: i.title,
-          type: i.type, done: i.done, rating: i.rating, created: i.created
-        }
-      };
-    });
+    state.items.forEach(function(i){ i.id = pre + String(i.id).slice(oldPre.length); });
     listCode = code;
     saveListCode();
-    state.items = moved.map(function(m){ return m.item; });
     save(); render();
     ui.listCode.value = listCode;
-    moved.forEach(function(m){ enqueue({ op: 'upsert', row: itemToRow(m.item) }); });
-    moved.forEach(function(m){ enqueue({ op: 'delete', id: m.oldId }); });
+    state.items.forEach(function(i){ enqueue({ op: 'upsert', row: itemToRow(i) }); });
+    Object.keys(state.periods).forEach(function(s){
+      var p = state.periods[s];
+      enqueue({ op: 'upsert', row: { id: periodId(s), week: s, title: periodTitle(p), type: 'other', done: false, rating: 0, created: 0 } });
+    });
+    enqueue({ op: 'upsert', row: metaRow() });
+    oldItemIds.forEach(function(id){ enqueue({ op: 'delete', id: id }); });
+    oldPeriodIds.forEach(function(id){ enqueue({ op: 'delete', id: id }); });
+    enqueue({ op: 'delete', id: oldMetaId });
     flush();
   }
 
@@ -1133,9 +1501,11 @@
   ui.bannerImport.addEventListener('click', function(){
     if (!pendingShared) return;
     if (pendingShared.names && typeof pendingShared.names.wife === 'string') {
-      state.names = { wife: String(pendingShared.names.wife).slice(0, 24), me: String(pendingShared.names.me || 'Пользователь 2').slice(0, 24) };
-      ui.nameWife.value = state.names.wife;
-      ui.nameMe.value = state.names.me;
+      state.meta.n1 = String(pendingShared.names.wife).slice(0, 24);
+      state.meta.n2 = String(pendingShared.names.me || 'Пользователь 2').slice(0, 24);
+      ui.nameWife.value = state.meta.n1;
+      ui.nameMe.value = state.meta.n2;
+      pushMeta();
     }
     var added = mergeItems(pendingShared.items);
     save(); render(); pushMany(state.items);
@@ -1164,7 +1534,7 @@
     var keepItems = hadCode ? storedCode === urlCode : (urlCode === LEGACY_LIST || !state.items.length);
     listCode = urlCode;
     saveListCode();
-    if (!keepItems) { state.items = []; save(); }
+    if (!keepItems) { state.items = []; state.periods = {}; state.meta = defaultMeta(); save(); }
     try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* останется в адресе */ }
   } else if (validCode(storedCode)) {
     listCode = storedCode;
@@ -1173,9 +1543,10 @@
     saveListCode();
   }
   normalizeItemIds();
+  viewStart = currentStart();
   ui.listCode.value = listCode;
-  ui.nameWife.value = state.names.wife;
-  ui.nameMe.value = state.names.me;
+  ui.nameWife.value = state.meta.n1;
+  ui.nameMe.value = state.meta.n2;
   buildChips();
   render();
   checkHash();
