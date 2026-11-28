@@ -205,6 +205,11 @@
     .btn{padding:12px 20px}
     .stats{grid-template-columns:1fr 1fr}
   }
+  .statusline{display:inline-flex;align-items:center;gap:8px;margin-right:12px}
+  .sdot{width:7px;height:7px;border-radius:50%;background:#7c6e64;flex:0 0 auto;transition:background .2s}
+  .sdot.ok{background:#83bbaa;box-shadow:0 0 9px rgba(131,187,170,.65)}
+  .sdot.busy{background:#e3a857;box-shadow:0 0 9px rgba(227,168,87,.55)}
+  .sdot.err{background:#d98a7a;box-shadow:0 0 9px rgba(217,138,122,.5)}
 </style>
 </head>
 <body>
@@ -304,7 +309,7 @@
 
   <footer class="foot">
     <div>
-      Данные хранятся в этом браузере.
+      <span class="statusline"><span class="sdot" id="syncDot"></span><span id="syncStatus">Подключение к облаку…</span></span>
       <span class="warning" id="storageNote" hidden>Сохранить не удалось — изменения пропадут после закрытия.</span>
       <a href="https://github.com/skyrillchanel2000-source/Week_of_Interests" target="_blank" rel="noopener">Исходники на GitHub</a>
     </div>
@@ -323,12 +328,16 @@
 
 <noscript><div class="wrap" style="padding:20px">Для работы списка нужен JavaScript.</div></noscript>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
 (function(){
   'use strict';
 
   var BASE_WEEK = '2026-11-28';
   var LS_KEY = 'interest-week.v1';
+  var SB_URL = 'https://dylcuiwomrycthmbvonu.supabase.co';
+  var SB_KEY = 'sb_publishable_pnX2WOElEvgzuufVKzE9rQ_RcU_sIVh';
+  var LS_QUEUE = 'interest-week.queue.v1';
   var MONTHS = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
   var ICONS = {
     movie: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7.5 4.5v15M16.5 4.5v15M3 12h4.5M16.5 12H21"/></svg>',
@@ -357,7 +366,8 @@
     share: $('#share'), exportBtn: $('#export'), importBtn: $('#import'), file: $('#file'),
     nameWife: $('#nameWife'), nameMe: $('#nameMe'), swapOrder: $('#swapOrder'),
     banner: $('#banner'), bannerText: $('#bannerText'), bannerImport: $('#bannerImport'), bannerClose: $('#bannerClose'),
-    storageNote: $('#storageNote'), toast: $('#toast'), toastText: $('#toastText'), toastUndo: $('#toastUndo')
+    storageNote: $('#storageNote'), toast: $('#toast'), toastText: $('#toastText'), toastUndo: $('#toastUndo'),
+    syncDot: $('#syncDot'), syncStatus: $('#syncStatus')
   };
 
   var storageOK = true;
@@ -369,6 +379,209 @@
   var lastRemoved = null;
   var toastTimer = 0;
   var pendingShared = null;
+
+  var sb = null;
+  var syncQueue = [];
+  var flushing = false;
+  var booted = false;
+
+  function setStatus(kind, text){
+    ui.syncDot.className = 'sdot' + (kind ? ' ' + kind : '');
+    ui.syncStatus.textContent = text;
+  }
+  function clock(){
+    var d = new Date();
+    return pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function rowToItem(r){
+    return {
+      id: String(r.id),
+      week: String(r.week).slice(0, 10),
+      title: r.title,
+      type: ICONS[r.type] ? r.type : 'other',
+      done: !!r.done,
+      rating: Number(r.rating) || 0,
+      created: Number(r.created) || 0
+    };
+  }
+  function itemToRow(i){
+    return {
+      id: i.id,
+      week: i.week,
+      title: i.title,
+      type: ICONS[i.type] ? i.type : 'other',
+      done: !!i.done,
+      rating: Number(i.rating) || 0,
+      created: Number(i.created) || 0
+    };
+  }
+  function loadQueue(){
+    try {
+      var raw = localStorage.getItem(LS_QUEUE);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return;
+      syncQueue = parsed.filter(function(op){
+        if (!op || !op.op) return false;
+        if (op.op === 'delete') return typeof op.id === 'string';
+        return op.op === 'upsert' && op.row && typeof op.row.id === 'string';
+      });
+    } catch (e) { /* очередь пересоздастся */ }
+  }
+  function saveQueue(){
+    if (!storageOK) return;
+    try { localStorage.setItem(LS_QUEUE, JSON.stringify(syncQueue)); } catch (e) { /* останется в памяти */ }
+  }
+  function enqueue(op){
+    var id = op.op === 'delete' ? op.id : op.row.id;
+    syncQueue = syncQueue.filter(function(q){
+      return (q.op === 'delete' ? q.id : q.row.id) !== id;
+    });
+    syncQueue.push(op);
+    saveQueue();
+  }
+  function isAuthError(e){
+    if (!e) return false;
+    var code = Number(e.status || e.statusCode || 0);
+    var msg = String(e.message || e.msg || '');
+    return code === 401 || /jwt|token|expired|not authenticated/i.test(msg);
+  }
+  function flush(){
+    if (!sb || flushing || !syncQueue.length) return;
+    if (!navigator.onLine) {
+      setStatus('err', 'Нет сети — изменения уйдут позже');
+      return;
+    }
+    flushing = true;
+    setStatus('busy', 'Сохраняю…');
+    (async function(){
+      var failed = null;
+      while (syncQueue.length) {
+        var op = syncQueue[0], res;
+        try {
+          res = op.op === 'delete'
+            ? await sb.from('items').delete().eq('id', op.id)
+            : await sb.from('items').upsert(op.row);
+        } catch (err) { failed = err; break; }
+        if (res && res.error) { failed = res.error; break; }
+        syncQueue.shift();
+        saveQueue();
+      }
+      flushing = false;
+      if (failed) {
+        if (isAuthError(failed)) {
+          setStatus('busy', 'Сессия истекла — переподключаюсь…');
+          reauth();
+        } else {
+          setStatus('err', 'Нет связи с облаком — изменения ждут отправки');
+        }
+        return;
+      }
+      setStatus('ok', 'Синхронизировано · ' + clock());
+    })();
+  }
+  async function ensureSession(){
+    var s = await sb.auth.getSession();
+    if (s && s.data && s.data.session) return s.data.session;
+    var r = await sb.auth.signInAnonymously();
+    if (r.error) throw r.error;
+    if (r.data && r.data.session) return r.data.session;
+    var again = await sb.auth.getSession();
+    return again && again.data ? again.data.session : null;
+  }
+  async function reauth(){
+    try {
+      await ensureSession();
+      flush();
+    } catch (e) {
+      setStatus('err', bootMessage(e));
+    }
+  }
+  function pull(){
+    return (async function(){
+      var res = await sb.from('items').select('id,week,title,type,done,rating,created');
+      if (res.error) throw res.error;
+      var map = {};
+      (res.data || []).forEach(function(r){ map[r.id] = rowToItem(r); });
+      syncQueue.forEach(function(op){
+        if (op.op === 'delete') delete map[op.id];
+        else map[op.row.id] = rowToItem(op.row);
+      });
+      state.items = Object.keys(map).map(function(k){ return map[k]; });
+      save();
+      render();
+    })();
+  }
+  function subscribe(){
+    sb.channel('items-live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'items' }, function(p){
+        if (p.eventType === 'DELETE') {
+          var gone = p.old && p.old.id;
+          if (!gone) return;
+          state.items = state.items.filter(function(i){ return i.id !== gone; });
+        } else {
+          var it = rowToItem(p.new);
+          var found = -1;
+          for (var i = 0; i < state.items.length; i++) {
+            if (state.items[i].id === it.id) { found = i; break; }
+          }
+          if (found >= 0) state.items[found] = it;
+          else state.items.push(it);
+        }
+        save();
+        render();
+      })
+      .subscribe(function(st){
+        if (st === 'SUBSCRIBED' && !syncQueue.length) setStatus('ok', 'Синхронизировано · ' + clock());
+      });
+  }
+  function bootMessage(e){
+    var msg = String((e && (e.message || e.msg)) || '');
+    var code = String((e && e.code) || '');
+    if (/anonymous_provider_disabled/i.test(msg)) return 'В Supabase выключен анонимный вход';
+    if (code === 'PGRST205' || /Could not find the table/i.test(msg)) return 'Таблица items не создана';
+    if (!navigator.onLine) return 'Нет сети — работаю локально';
+    return 'Облако недоступно — работаю локально';
+  }
+  async function boot(){
+    if (!window.supabase) {
+      setStatus('err', 'Не загрузился клиент Supabase');
+      return;
+    }
+    sb = window.supabase.createClient(SB_URL, SB_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+    });
+    setStatus('busy', 'Подключаюсь…');
+    try {
+      await ensureSession();
+      var res = await sb.from('items').select('id');
+      if (res.error) throw res.error;
+      var known = {};
+      (res.data || []).forEach(function(r){ known[r.id] = true; });
+      state.items.forEach(function(i){
+        if (!known[i.id]) enqueue({ op: 'upsert', row: itemToRow(i) });
+      });
+      await pull();
+      flush();
+      subscribe();
+      booted = true;
+      if (!syncQueue.length) setStatus('ok', 'Синхронизировано · ' + clock());
+    } catch (e) {
+      setStatus('err', bootMessage(e));
+    }
+  }
+  function pushItem(item){
+    enqueue({ op: 'upsert', row: itemToRow(item) });
+    flush();
+  }
+  function pushDelete(id){
+    enqueue({ op: 'delete', id: id });
+    flush();
+  }
+  function pushMany(items){
+    items.forEach(function(i){ enqueue({ op: 'upsert', row: itemToRow(i) }); });
+    flush();
+  }
 
   function pad(n){ return String(n).padStart(2, '0'); }
   function iso(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
@@ -492,7 +705,7 @@
       class: 'check', type: 'button', html: CHECK_SVG,
       'aria-pressed': String(!!item.done),
       'aria-label': item.done ? 'Отметить как несделанное' : 'Отметить как сделанное',
-      onclick: function(){ item.done = !item.done; save(); render(); }
+      onclick: function(){ item.done = !item.done; save(); render(); pushItem(item); }
     });
 
     var stars = el('div', { class: 'stars' });
@@ -505,7 +718,7 @@
             'aria-label': 'Оценка ' + value + ' из 5',
             onclick: function(){
               item.rating = (item.rating === value) ? 0 : value;
-              save(); render();
+              save(); render(); pushItem(item);
             }
           }));
         })(n);
@@ -542,7 +755,7 @@
     for (var i = 0; i < state.items.length; i++) if (state.items[i].id === id) { idx = i; break; }
     if (idx < 0) return;
     lastRemoved = state.items.splice(idx, 1)[0];
-    save(); render();
+    save(); render(); pushDelete(id);
     showToast('Удалено: ' + lastRemoved.title);
   }
 
@@ -672,9 +885,10 @@
   function addItem(title){
     var value = String(title || '').trim();
     if (!value) { ui.title.focus(); return; }
-    state.items.push({ id: uid(), week: viewWeek, title: value, type: selectedType, done: false, rating: 0, created: Date.now() });
+    var item = { id: uid(), week: viewWeek, title: value, type: selectedType, done: false, rating: 0, created: Date.now() };
+    state.items.push(item);
     ui.title.value = '';
-    save(); render();
+    save(); render(); pushItem(item);
     ui.title.focus();
   }
 
@@ -685,15 +899,15 @@
 
   ui.carry.addEventListener('click', function(){
     var next = iso(addDays(parseISO(viewWeek), 7));
-    var moved = 0;
-    state.items.forEach(function(i){ if (i.week === viewWeek && !i.done) { i.week = next; moved++; } });
-    if (!moved) return;
-    save(); render();
-    showToast('Перенесено на ' + fmtRange(next) + ': ' + moved);
+    var moved = [];
+    state.items.forEach(function(i){ if (i.week === viewWeek && !i.done) { i.week = next; moved.push(i); } });
+    if (!moved.length) return;
+    save(); render(); pushMany(moved);
+    showToast('Перенесено на ' + fmtRange(next) + ': ' + moved.length);
   });
 
   ui.toastUndo.addEventListener('click', function(){
-    if (lastRemoved) { state.items.push(lastRemoved); lastRemoved = null; save(); render(); }
+    if (lastRemoved) { state.items.push(lastRemoved); save(); render(); pushItem(lastRemoved); lastRemoved = null; }
     clearTimeout(toastTimer);
     ui.toast.hidden = true;
   });
@@ -748,7 +962,7 @@
           ui.nameMe.value = state.names.me;
         }
         var added = mergeItems(incoming);
-        save(); render();
+        save(); render(); pushMany(state.items);
         showToast('Импортировано записей: ' + added);
       } catch (err) {
         showToast('Не удалось прочитать файл');
@@ -820,7 +1034,7 @@
       ui.nameMe.value = state.names.me;
     }
     var added = mergeItems(pendingShared.items);
-    save(); render();
+    save(); render(); pushMany(state.items);
     ui.banner.hidden = true;
     history.replaceState(null, '', location.pathname + location.search);
     showToast(added ? 'Добавлено записей: ' + added : 'Всё уже было в списке');
@@ -835,12 +1049,14 @@
   window.addEventListener('hashchange', checkHash);
 
   load();
+  loadQueue();
   ui.nameWife.value = state.names.wife;
   ui.nameMe.value = state.names.me;
   buildChips();
   render();
   checkHash();
   if (!storageOK) ui.storageNote.hidden = false;
+  boot();
 })();
 </script>
 </body>
