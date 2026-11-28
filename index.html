@@ -202,11 +202,32 @@
   .toast span{font-size:13.5px;color:#ded1c5}
   .toast button{background:none;border:0;color:var(--amber);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:2px 4px}
 
+  .topbar-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .accountbtn{display:inline-flex;align-items:center;gap:8px;background:#1a1613;border:1px solid var(--line);color:var(--muted);border-radius:12px;padding:6px 13px 6px 9px;font:inherit;font-size:13px;cursor:pointer;transition:color .15s,border-color .15s,background .15s}
+  .accountbtn:hover{color:var(--text);border-color:var(--line2);background:#221c18}
+  .accountbtn.on{color:var(--me);border-color:rgba(131,187,170,.5);background:rgba(131,187,170,.08)}
+  .accountbtn .accicon{display:grid;place-items:center;width:22px;height:22px}
+  .accountbtn .accicon svg{width:17px;height:17px}
+  .accountbtn .acclabel{max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .avatar{width:22px;height:22px;border-radius:50%;background:linear-gradient(160deg,#3b2f26,#241e1a);border:1px solid var(--line2);display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--amber);text-transform:uppercase;flex:0 0 auto}
+  .avatar.big{width:34px;height:34px;font-size:14px}
+  .accountpanel{position:absolute;top:100%;right:14px;z-index:35;width:min(300px,calc(100vw - 28px));background:#241e1a;border:1px solid var(--line2);border-radius:14px;padding:15px;box-shadow:0 26px 60px -22px #000}
+  .accountpanel h2{font-family:inherit;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600;margin-bottom:4px}
+  .afield{margin-top:9px}
+  .afield label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px}
+  .afield input{padding:9px 11px;font-size:14px}
+  .accountpanel .sactions{margin-top:11px}
+  .accrow{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .accinfo{min-width:0}
+  .accinfo b{display:block;font-size:13px;font-weight:500;word-break:break-all}
+  .accinfo span{display:block;font-size:11.5px;color:var(--dim)}
+
   @media (max-width:620px){
     .wrap{padding:0 14px}
     .topbar-inner{padding:10px 14px;gap:10px}
     .brand small{display:none}
-    .weeknav{flex:1 1 100%;justify-content:space-between}
+    .topbar-actions{flex:1 1 100%;gap:8px}
+    .weeknav{flex:1 1 auto;justify-content:space-between}
     .weeknav .weeklabel{flex:1 1 auto;min-width:0}
     .periodpanel-inner{padding:11px 14px}
     main{padding:18px 0 48px}
@@ -232,12 +253,44 @@
         <small>По очереди выбираем, что смотреть и во что играть</small>
       </span>
     </a>
-    <nav class="weeknav" aria-label="Периоды">
-      <button type="button" id="prev" aria-label="Предыдущий период" title="Предыдущий период">‹</button>
-      <button type="button" class="weeklabel" id="periodBtn" aria-expanded="false" title="Выбрать даты периода">—</button>
-      <button type="button" id="next" aria-label="Следующий период" title="Следующий период">›</button>
-      <button type="button" id="todayBtn">Текущий</button>
-    </nav>
+    <div class="topbar-actions">
+      <nav class="weeknav" aria-label="Периоды">
+        <button type="button" id="prev" aria-label="Предыдущий период" title="Предыдущий период">‹</button>
+        <button type="button" class="weeklabel" id="periodBtn" aria-expanded="false" title="Выбрать даты периода">—</button>
+        <button type="button" id="next" aria-label="Следующий период" title="Следующий период">›</button>
+        <button type="button" id="todayBtn">Текущий</button>
+      </nav>
+      <button type="button" class="accountbtn" id="accountBtn" aria-expanded="false" title="Аккаунт">
+        <span class="accicon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8.2" r="3.4"/><path d="M4.8 20c.7-3.7 3.6-5.6 7.2-5.6s6.5 1.9 7.2 5.6"/></svg></span>
+        <span class="acclabel">Войти</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="accountpanel" id="accountPanel" hidden>
+    <div id="authGuest">
+      <h2>Вход по email</h2>
+      <div class="afield">
+        <label for="authEmail">Email</label>
+        <input type="email" id="authEmail" autocomplete="email" placeholder="you@example.com">
+      </div>
+      <div class="afield">
+        <label for="authPass">Пароль</label>
+        <input type="password" id="authPass" autocomplete="current-password" placeholder="минимум 6 символов">
+      </div>
+      <div class="sactions">
+        <button class="btn2" type="button" id="authIn">Войти</button>
+        <button class="btn2" type="button" id="authUp">Зарегистрироваться</button>
+      </div>
+    </div>
+    <div id="authMember" hidden>
+      <div class="accrow">
+        <span class="avatar big" id="accAvatar">?</span>
+        <span class="accinfo"><b id="accEmail">—</b><span id="accSlot"></span></span>
+      </div>
+      <button class="btn2" type="button" id="authOut">Выйти</button>
+    </div>
+    <p class="muted" id="authNote" style="margin:10px 0 0">Войдите, чтобы приложение узнавало вас на телефоне и на компьютере.</p>
   </div>
 </header>
 
@@ -327,20 +380,6 @@
           <input type="text" id="nameMe" maxlength="24" autocomplete="off">
         </div>
         <div class="sfield">
-          <label for="authEmail">Email для входа</label>
-          <input type="email" id="authEmail" autocomplete="email" placeholder="you@example.com">
-        </div>
-        <div class="sfield">
-          <label for="authPass">Пароль</label>
-          <input type="password" id="authPass" autocomplete="current-password" placeholder="минимум 6 символов">
-        </div>
-        <p class="muted" id="authNote">Войдите, чтобы приложение узнавало вас на телефоне и на компьютере.</p>
-        <div class="sactions">
-          <button class="btn2" type="button" id="authIn">Войти</button>
-          <button class="btn2" type="button" id="authUp">Зарегистрироваться</button>
-          <button class="btn2" type="button" id="authOut" hidden>Выйти</button>
-        </div>
-        <div class="sfield">
           <label for="listCode">Код вашего списка</label>
           <input type="text" id="listCode" readonly autocomplete="off">
         </div>
@@ -405,6 +444,7 @@
     { id: 'other', label: 'Другое' }
   ];
   var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 7"/></svg>';
+  var ACCOUNT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8.2" r="3.4"/><path d="M4.8 20c.7-3.7 3.6-5.6 7.2-5.6s6.5 1.9 7.2 5.6"/></svg>';
   var STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.4 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.8l6-.8z"/></svg>';
 
   function $(s){ return document.querySelector(s); }
@@ -420,6 +460,9 @@
     dayChips: $('#dayChips'), periodTurn: $('#periodTurn'), periodApply: $('#periodApply'), periodClose: $('#periodClose'),
     share: $('#share'), exportBtn: $('#export'), importBtn: $('#import'), file: $('#file'),
     nameWife: $('#nameWife'), nameMe: $('#nameMe'),
+    accountBtn: $('#accountBtn'), accountPanel: $('#accountPanel'),
+    authGuest: $('#authGuest'), authMember: $('#authMember'),
+    accEmail: $('#accEmail'), accSlot: $('#accSlot'), accAvatar: $('#accAvatar'),
     authEmail: $('#authEmail'), authPass: $('#authPass'), authIn: $('#authIn'), authUp: $('#authUp'), authOut: $('#authOut'), authNote: $('#authNote'),
     listCode: $('#listCode'), joinList: $('#joinList'), rekeyList: $('#rekeyList'), newList: $('#newList'),
     banner: $('#banner'), bannerText: $('#bannerText'), bannerImport: $('#bannerImport'), bannerClose: $('#bannerClose'),
@@ -446,6 +489,7 @@
   var listCode = '';
   var firstRun = false;
   var myUserId = '';
+  var myEmail = '';
 
   function validCode(s){ return /^[a-z0-9]{2,24}$/.test(String(s || '')); }
   function randomCode(){
@@ -1040,6 +1084,7 @@
     renderWho();
     renderStats();
     renderArchive();
+    renderAccount();
     syncPeriodPanel();
   }
 
@@ -1345,6 +1390,32 @@
     if (/password/i.test(m) && /least/i.test(m)) return 'Пароль слишком короткий — минимум 6 символов';
     return m;
   }
+  function renderAccount(){
+    var anon = !myUserId;
+    var slot = anon ? '' : mySlot();
+    var label = 'Войти';
+    var letter = '';
+    if (!anon) {
+      label = slot ? nameOf(slot) : (myEmail || 'Аккаунт');
+      letter = (slot ? nameOf(slot) : (myEmail || '?')).trim().charAt(0).toUpperCase() || '?';
+    }
+    ui.accountBtn.className = 'accountbtn' + (anon ? '' : ' on');
+    ui.accountBtn.replaceChildren();
+    if (anon) {
+      ui.accountBtn.append(el('span', { class: 'accicon', 'aria-hidden': 'true', html: ACCOUNT_SVG }));
+    } else {
+      ui.accountBtn.append(el('span', { class: 'avatar', 'aria-hidden': 'true', text: letter }));
+    }
+    ui.accountBtn.append(el('span', { class: 'acclabel', text: label }));
+    ui.accountBtn.title = anon ? 'Войти по email' : (myEmail || label);
+    ui.accountBtn.setAttribute('aria-expanded', String(!ui.accountPanel.hidden));
+  }
+  function toggleAccount(force){
+    var open = (force === undefined) ? ui.accountPanel.hidden : !!force;
+    ui.accountPanel.hidden = !open;
+    ui.accountBtn.setAttribute('aria-expanded', String(open));
+    if (open && !myUserId) setTimeout(function(){ ui.authEmail.focus(); }, 30);
+  }
   async function updateAuthUI(){
     if (!sb) return;
     try {
@@ -1353,13 +1424,19 @@
       var user = sess && sess.user;
       var anon = !user || user.is_anonymous;
       myUserId = anon ? '' : user.id;
-      ui.authOut.hidden = anon;
+      myEmail = anon ? '' : String(user.email || '');
+      ui.authGuest.hidden = !anon;
+      ui.authMember.hidden = anon;
       if (anon) {
         authNote('Вход не выполнен — список работает и так, но устройство вас не узнаёт.');
       } else {
-        authNote('Вы вошли как ' + (user.email || 'пользователь'));
-        if (user.email) ui.authEmail.value = user.email;
+        var slot = mySlot();
+        ui.accEmail.textContent = myEmail || 'Аккаунт';
+        ui.accSlot.textContent = slot ? 'Вы: ' + nameOf(slot) : 'Слот ещё не назначен';
+        ui.accAvatar.textContent = ((slot ? nameOf(slot) : myEmail) || '?').trim().charAt(0).toUpperCase() || '?';
+        authNote('');
       }
+      renderAccount();
     } catch (e) { /* тихо */ }
   }
   function bindMe(){
@@ -1402,6 +1479,15 @@
       await updateAuthUI();
       render();
     } catch (e) { authNote(authMessage(e)); }
+  });
+  ui.accountBtn.addEventListener('click', function(){ toggleAccount(); });
+  document.addEventListener('click', function(e){
+    if (ui.accountPanel.hidden) return;
+    if (ui.accountPanel.contains(e.target) || ui.accountBtn.contains(e.target)) return;
+    toggleAccount(false);
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !ui.accountPanel.hidden) toggleAccount(false);
   });
 
   function switchList(code){
