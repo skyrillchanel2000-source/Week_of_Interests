@@ -281,22 +281,29 @@
         <div class="stats" id="stats"></div>
       </div>
       <div class="panel">
-        <h2>Поделиться</h2>
-        <p class="muted">Ссылка перенесёт список в другой браузер или на телефон.</p>
-        <button class="btn2" type="button" id="share">Скопировать ссылку</button>
+        <h2>Пригласить</h2>
+        <p class="muted">Ссылка открывает этот же список на другом устройстве. У всех, кто открыл сайт без ссылки, свой отдельный список.</p>
+        <button class="btn2" type="button" id="share">Скопировать ссылку-приглашение</button>
       </div>
       <details class="panel settings" id="settings">
         <summary>Настройки</summary>
         <div class="sfield">
-          <label for="nameWife">Имя в неделе жены</label>
+          <label for="nameWife">Имя Пользователя 1</label>
           <input type="text" id="nameWife" maxlength="24" autocomplete="off">
         </div>
         <div class="sfield">
-          <label for="nameMe">Твоё имя</label>
+          <label for="nameMe">Имя Пользователя 2</label>
           <input type="text" id="nameMe" maxlength="24" autocomplete="off">
+        </div>
+        <div class="sfield">
+          <label for="listCode">Код вашего списка</label>
+          <input type="text" id="listCode" readonly autocomplete="off">
         </div>
         <div class="sactions">
           <button class="btn2" type="button" id="swapOrder">Поменять очерёдность</button>
+          <button class="btn2" type="button" id="joinList">Подключиться по коду</button>
+          <button class="btn2" type="button" id="rekeyList">Сменить код списка</button>
+          <button class="btn2" type="button" id="newList">Создать новый список</button>
         </div>
       </details>
     </aside>
@@ -338,6 +345,8 @@
   var SB_URL = 'https://dylcuiwomrycthmbvonu.supabase.co';
   var SB_KEY = 'sb_publishable_pnX2WOElEvgzuufVKzE9rQ_RcU_sIVh';
   var LS_QUEUE = 'interest-week.queue.v1';
+  var LS_LIST = 'interest-week.list.v1';
+  var LEGACY_LIST = 'main';
   var MONTHS = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
   var ICONS = {
     movie: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7.5 4.5v15M16.5 4.5v15M3 12h4.5M16.5 12H21"/></svg>',
@@ -365,13 +374,14 @@
     prev: $('#prev'), next: $('#next'), todayBtn: $('#todayBtn'), navDates: $('#navDates'),
     share: $('#share'), exportBtn: $('#export'), importBtn: $('#import'), file: $('#file'),
     nameWife: $('#nameWife'), nameMe: $('#nameMe'), swapOrder: $('#swapOrder'),
+    listCode: $('#listCode'), joinList: $('#joinList'), rekeyList: $('#rekeyList'), newList: $('#newList'),
     banner: $('#banner'), bannerText: $('#bannerText'), bannerImport: $('#bannerImport'), bannerClose: $('#bannerClose'),
     storageNote: $('#storageNote'), toast: $('#toast'), toastText: $('#toastText'), toastUndo: $('#toastUndo'),
     syncDot: $('#syncDot'), syncStatus: $('#syncStatus')
   };
 
   var storageOK = true;
-  var state = { names: { wife: 'Жена', me: 'Я' }, swap: 0, items: [] };
+  var state = { names: { wife: 'Пользователь 1', me: 'Пользователь 2' }, swap: 0, items: [] };
   var selectedType = 'movie';
   var today = new Date();
   var todayISO = iso(today);
@@ -384,6 +394,31 @@
   var syncQueue = [];
   var flushing = false;
   var booted = false;
+  var listCode = '';
+  var firstRun = false;
+
+  function validCode(s){ return /^[a-z0-9]{2,24}$/.test(String(s || '')); }
+  function randomCode(){
+    var s = '';
+    while (s.length < 10) s += Math.random().toString(36).slice(2);
+    return s.slice(0, 10);
+  }
+  function listPrefix(){ return listCode + '-'; }
+  function inList(id){ return String(id).indexOf(listPrefix()) === 0; }
+  function saveListCode(){
+    try { localStorage.setItem(LS_LIST, listCode); } catch (e) { /* только в памяти */ }
+  }
+  function inviteUrl(){
+    return location.origin + location.pathname + '?l=' + encodeURIComponent(listCode);
+  }
+  function copyText(text, okMsg){
+    var done = function(){ showToast(okMsg); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function(){ window.prompt('Скопируйте ссылку:', text); });
+    } else {
+      window.prompt('Скопируйте ссылку:', text);
+    }
+  }
 
   function setStatus(kind, text){
     ui.syncDot.className = 'sdot' + (kind ? ' ' + kind : '');
@@ -499,13 +534,13 @@
   }
   function pull(){
     return (async function(){
-      var res = await sb.from('items').select('id,week,title,type,done,rating,created');
+      var res = await sb.from('items').select('id,week,title,type,done,rating,created').like('id', listPrefix() + '%');
       if (res.error) throw res.error;
       var map = {};
-      (res.data || []).forEach(function(r){ map[r.id] = rowToItem(r); });
+      (res.data || []).forEach(function(r){ if (inList(r.id)) map[r.id] = rowToItem(r); });
       syncQueue.forEach(function(op){
-        if (op.op === 'delete') delete map[op.id];
-        else map[op.row.id] = rowToItem(op.row);
+        if (op.op === 'delete') { if (inList(op.id)) delete map[op.id]; }
+        else if (inList(op.row.id)) map[op.row.id] = rowToItem(op.row);
       });
       state.items = Object.keys(map).map(function(k){ return map[k]; });
       save();
@@ -517,9 +552,10 @@
       .on('postgres_changes', { event: '*', schema: 'public', table: 'items' }, function(p){
         if (p.eventType === 'DELETE') {
           var gone = p.old && p.old.id;
-          if (!gone) return;
+          if (!gone || !inList(gone)) return;
           state.items = state.items.filter(function(i){ return i.id !== gone; });
         } else {
+          if (!p.new || !inList(p.new.id)) return;
           var it = rowToItem(p.new);
           var found = -1;
           for (var i = 0; i < state.items.length; i++) {
@@ -554,14 +590,18 @@
     setStatus('busy', 'Подключаюсь…');
     try {
       await ensureSession();
-      var res = await sb.from('items').select('id');
-      if (res.error) throw res.error;
-      var known = {};
-      (res.data || []).forEach(function(r){ known[r.id] = true; });
-      state.items.forEach(function(i){
-        if (!known[i.id]) enqueue({ op: 'upsert', row: itemToRow(i) });
-      });
-      await pull();
+      if (firstRun) {
+        var res = await sb.from('items').select('id').like('id', listPrefix() + '%');
+        if (res.error) throw res.error;
+        var known = {};
+        (res.data || []).forEach(function(r){ known[r.id] = true; });
+        state.items.forEach(function(i){
+          if (!known[i.id]) enqueue({ op: 'upsert', row: itemToRow(i) });
+        });
+        firstRun = false;
+      } else {
+        await pull();
+      }
       flush();
       subscribe();
       booted = true;
@@ -599,8 +639,8 @@
     var n = weekIndex(weekISO) + (state.swap ? 1 : 0);
     return (((n % 2) + 2) % 2) === 0 ? 'wife' : 'me';
   }
-  function nameOf(key){ return state.names[key] || (key === 'wife' ? 'Жена' : 'Я'); }
-  function ownerPhrase(key){ return key === 'me' ? 'Выбираешь ты' : 'Выбирает ' + nameOf(key); }
+  function nameOf(key){ return state.names[key] || (key === 'wife' ? 'Пользователь 1' : 'Пользователь 2'); }
+  function ownerPhrase(key){ return 'Выбирает ' + nameOf(key); }
   function fmtDay(d){ return d.getDate() + ' ' + MONTHS[d.getMonth()]; }
   function fmtRange(weekISO){
     var s = parseISO(weekISO);
@@ -635,7 +675,12 @@
         var p = JSON.parse(raw);
         if (p && Array.isArray(p.items)) {
           state.items = p.items.filter(function(i){ return i && typeof i.title === 'string' && typeof i.week === 'string'; });
-          if (p.names && typeof p.names.wife === 'string' && typeof p.names.me === 'string') state.names = p.names;
+          if (p.names && typeof p.names.wife === 'string' && typeof p.names.me === 'string') {
+            state.names = {
+              wife: p.names.wife === 'Жена' ? 'Пользователь 1' : p.names.wife,
+              me: p.names.me === 'Я' ? 'Пользователь 2' : p.names.me
+            };
+          }
           if (p.swap) state.swap = 1;
         }
       }
@@ -649,6 +694,16 @@
       storageOK = false;
       ui.storageNote.hidden = false;
     }
+  }
+
+  function normalizeItemIds(){
+    var pre = listPrefix(), changed = false;
+    state.items.forEach(function(i){
+      var bare = String(i.id).replace(/^[a-z0-9]{2,24}-/, '');
+      var id = pre + bare;
+      if (id !== i.id) { i.id = id; changed = true; }
+    });
+    if (changed) save();
   }
 
   function el(tag, props){
@@ -885,7 +940,7 @@
   function addItem(title){
     var value = String(title || '').trim();
     if (!value) { ui.title.focus(); return; }
-    var item = { id: uid(), week: viewWeek, title: value, type: selectedType, done: false, rating: 0, created: Date.now() };
+    var item = { id: listPrefix() + uid(), week: viewWeek, title: value, type: selectedType, done: false, rating: 0, created: Date.now() };
     state.items.push(item);
     ui.title.value = '';
     save(); render(); pushItem(item);
@@ -918,7 +973,7 @@
     var added = 0;
     incoming.forEach(function(i){
       if (!i || typeof i.title !== 'string' || typeof i.week !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(i.week)) return;
-      var id = i.id || uid();
+      var id = listPrefix() + String(i.id || uid()).replace(/^[a-z0-9]{2,24}-/, '');
       if (known[id]) return;
       known[id] = true;
       state.items.push({
@@ -974,28 +1029,16 @@
   });
 
   ui.share.addEventListener('click', function(){
-    var payload = { v: 1, n: state.names, i: state.items.map(function(i){
-      return { i: i.id, w: i.week, t: i.title, y: i.type, d: i.done ? 1 : 0, r: i.rating || 0, c: i.created || 0 };
-    }) };
-    var url = location.origin + location.pathname + '#l=' + b64encode(JSON.stringify(payload));
-    if (url.length > 7000) { showToast('Слишком длинный список для ссылки — используйте экспорт'); return; }
-    var done = function(){
-      showToast('Ссылка скопирована');
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(done, function(){ window.prompt('Скопируйте ссылку:', url); });
-    } else {
-      window.prompt('Скопируйте ссылку:', url);
-    }
+    copyText(inviteUrl(), 'Ссылка-приглашение скопирована');
   });
 
   ui.nameWife.addEventListener('change', function(){
-    state.names.wife = ui.nameWife.value.trim().slice(0, 24) || 'Жена';
+    state.names.wife = ui.nameWife.value.trim().slice(0, 24) || 'Пользователь 1';
     ui.nameWife.value = state.names.wife;
     save(); render();
   });
   ui.nameMe.addEventListener('change', function(){
-    state.names.me = ui.nameMe.value.trim().slice(0, 24) || 'Я';
+    state.names.me = ui.nameMe.value.trim().slice(0, 24) || 'Пользователь 2';
     ui.nameMe.value = state.names.me;
     save(); render();
   });
@@ -1004,6 +1047,67 @@
     save(); render();
     showToast('Очерёдность изменена');
   });
+
+  function switchList(code){
+    listCode = code;
+    saveListCode();
+    state.items = [];
+    lastRemoved = null;
+    clearTimeout(toastTimer);
+    ui.toast.hidden = true;
+    save(); render();
+    ui.listCode.value = listCode;
+    if (sb && booted) {
+      setStatus('busy', 'Загружаю список…');
+      pull().then(function(){ flush(); }, function(e){ setStatus('err', bootMessage(e)); });
+    }
+  }
+
+  function rekeyList(code){
+    var oldPre = listPrefix();
+    var pre = code + '-';
+    var moved = state.items.map(function(i){
+      return {
+        oldId: i.id,
+        item: {
+          id: pre + String(i.id).slice(oldPre.length), week: i.week, title: i.title,
+          type: i.type, done: i.done, rating: i.rating, created: i.created
+        }
+      };
+    });
+    listCode = code;
+    saveListCode();
+    state.items = moved.map(function(m){ return m.item; });
+    save(); render();
+    ui.listCode.value = listCode;
+    moved.forEach(function(m){ enqueue({ op: 'upsert', row: itemToRow(m.item) }); });
+    moved.forEach(function(m){ enqueue({ op: 'delete', id: m.oldId }); });
+    flush();
+  }
+
+  ui.joinList.addEventListener('click', function(){
+    var code = window.prompt('Код списка, к которому подключиться:', '');
+    if (code === null) return;
+    code = String(code).trim().toLowerCase();
+    if (!validCode(code)) { showToast('Код: латинские буквы и цифры, 2–24 символа'); return; }
+    if (code === listCode) { showToast('Это уже текущий список'); return; }
+    switchList(code);
+    showToast('Подключено к списку ' + code);
+  });
+
+  ui.newList.addEventListener('click', function(){
+    if (!window.confirm('Создать новый пустой список? Текущий останется в облаке под своим кодом, вернуться можно по нему.')) return;
+    switchList(randomCode());
+    showToast('Создан новый список');
+  });
+
+  ui.rekeyList.addEventListener('click', function(){
+    if (!window.confirm('Сменить код списка? Старая ссылка-приглашение перестанет работать.')) return;
+    rekeyList(randomCode());
+    showToast('Новый код: ' + listCode);
+  });
+
+  ui.listCode.addEventListener('click', function(){ ui.listCode.select(); });
 
   function unpackShared(str){
     var payload = JSON.parse(b64decode(str));
@@ -1029,7 +1133,7 @@
   ui.bannerImport.addEventListener('click', function(){
     if (!pendingShared) return;
     if (pendingShared.names && typeof pendingShared.names.wife === 'string') {
-      state.names = { wife: String(pendingShared.names.wife).slice(0, 24), me: String(pendingShared.names.me || 'Я').slice(0, 24) };
+      state.names = { wife: String(pendingShared.names.wife).slice(0, 24), me: String(pendingShared.names.me || 'Пользователь 2').slice(0, 24) };
       ui.nameWife.value = state.names.wife;
       ui.nameMe.value = state.names.me;
     }
@@ -1050,6 +1154,26 @@
 
   load();
   loadQueue();
+  var urlCode = '';
+  try { urlCode = String(new URLSearchParams(location.search).get('l') || '').trim().toLowerCase(); } catch (e) { urlCode = ''; }
+  var storedCode = '';
+  try { storedCode = String(localStorage.getItem(LS_LIST) || '').trim().toLowerCase(); } catch (e) { storedCode = ''; }
+  var hadCode = validCode(storedCode);
+  firstRun = !hadCode;
+  if (validCode(urlCode)) {
+    var keepItems = hadCode ? storedCode === urlCode : (urlCode === LEGACY_LIST || !state.items.length);
+    listCode = urlCode;
+    saveListCode();
+    if (!keepItems) { state.items = []; save(); }
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* останется в адресе */ }
+  } else if (validCode(storedCode)) {
+    listCode = storedCode;
+  } else {
+    listCode = state.items.length ? LEGACY_LIST : randomCode();
+    saveListCode();
+  }
+  normalizeItemIds();
+  ui.listCode.value = listCode;
   ui.nameWife.value = state.names.wife;
   ui.nameMe.value = state.names.me;
   buildChips();
