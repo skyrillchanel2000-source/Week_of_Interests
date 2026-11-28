@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#131110">
+<title>Неделя интересов — что посмотреть и во что поиграть</title>
+<meta name="description" content="Неделя интересов: по очереди выбираем фильмы, сериалы и игры и отмечаем, что уже посмотрели.">
+<meta property="og:title" content="Неделя интересов">
+<meta property="og:description" content="По очереди выбираем, что смотреть и во что играть.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b1715'/%3E%3Cpath d='M32 11l5.5 13.5L51 30l-13.5 5.5L32 49l-5.5-13.5L13 30l13.5-5.5z' fill='%23e3a857'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#12100e;
+    --card:#1d1916;
+    --card2:#231e1a;
+    --line:#332b26;
+    --line2:#42372f;
+    --text:#f4ede5;
+    --muted:#a5968b;
+    --dim:#7d6f65;
+    --amber:#e3a857;
+    --amber-soft:rgba(227,168,87,.12);
+    --wife:#e2908f;
+    --me:#83bbaa;
+    --r:16px;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1000px 520px at 82% -14%, #2e241c 0%, rgba(46,36,28,0) 60%),
+      radial-gradient(760px 460px at -8% 108%, #1c2622 0%, rgba(28,38,34,0) 62%),
+      var(--bg);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    font-size:16px;line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:Georgia, "Times New Roman", serif;font-weight:400;margin:0}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+
+  .topbar{position:sticky;top:0;z-index:20;background:rgba(18,16,14,.82);backdrop-filter:blur(14px);border-bottom:1px solid rgba(51,43,38,.75)}
+  .topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 20px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:inherit}
+  .logo{width:30px;height:30px;flex:0 0 auto;border-radius:9px;background:linear-gradient(160deg,#2d251f,#1a1613);border:1px solid var(--line2);display:grid;place-items:center}
+  .logo svg{width:16px;height:16px;fill:var(--amber)}
+  .brand strong{display:block;font-family:Georgia,serif;font-size:17.5px;font-weight:400;letter-spacing:.2px}
+  .brand small{display:block;font-size:11.5px;color:var(--dim);margin-top:1px;letter-spacing:.01em}
+  .weeknav{display:flex;align-items:center;gap:2px;background:#1a1613;border:1px solid var(--line);border-radius:12px;padding:3px}
+  .weeknav button{background:none;border:0;color:var(--muted);font:inherit;font-size:14px;padding:7px 9px;border-radius:8px;cursor:pointer;line-height:1}
+  .weeknav button:hover{background:#2a2320;color:var(--text)}
+  .weeknav #prev,.weeknav #next{font-size:19px;padding:4px 11px 7px}
+  .weeknav .weeklabel{font-size:12.5px;color:#cbbdb2;padding:0 8px;white-space:nowrap;min-width:112px;text-align:center}
+  .weeknav #todayBtn{font-size:12px;margin-left:2px;border-left:1px solid var(--line);border-radius:0 8px 8px 0;padding:7px 10px}
+  .weeknav #todayBtn[disabled]{color:var(--dim);cursor:default;background:none}
+  button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+  main{padding:26px 0 64px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:22px;align-items:start}
+  @media (max-width:900px){.layout{grid-template-columns:1fr}}
+
+  .card{
+    background:linear-gradient(180deg,#26201c 0%, #1c1815 100%);
+    border:1px solid var(--line);border-radius:var(--r);
+    padding:26px 26px 22px;
+    box-shadow:0 30px 70px -46px #000, inset 0 1px 0 rgba(255,255,255,.035);
+  }
+  .cardhead{display:flex;flex-direction:column;gap:9px}
+  .owner{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid currentColor}
+  .owner::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .owner.wife{color:var(--wife);background:rgba(226,144,143,.09)}
+  .owner.me{color:var(--me);background:rgba(131,187,170,.09)}
+  .dates{font-family:Georgia,serif;font-size:clamp(28px,4.6vw,38px);letter-spacing:.3px;margin-top:2px}
+  .hint{color:var(--muted);font-size:13.5px;margin:0}
+
+  .progress{margin:20px 0 0}
+  .progress-top{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted);margin-bottom:8px}
+  .bar{height:6px;background:#2e2621;border-radius:99px;overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),#f4cd94);border-radius:99px;transition:width .3s ease}
+
+  .add{margin:20px 0 0}
+  .field{display:grid;grid-template-columns:1fr auto;gap:10px}
+  input[type=text]{
+    background:#15110f;border:1px solid var(--line2);color:var(--text);border-radius:11px;
+    padding:12px 14px;font:inherit;font-size:15px;width:100%;min-width:0;transition:border-color .15s, box-shadow .15s;
+  }
+  input[type=text]::placeholder{color:#7b6d63}
+  input[type=text]:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(227,168,87,.14)}
+  .btn{background:var(--amber);color:#1d1405;border:0;border-radius:11px;padding:0 20px;font:inherit;font-weight:600;font-size:14.5px;cursor:pointer;transition:filter .15s, transform .06s;white-space:nowrap}
+  .btn:hover{filter:brightness(1.07)}
+  .btn:active{transform:translateY(1px)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .chip{display:inline-flex;align-items:center;gap:7px;background:#1a1512;border:1px solid var(--line2);color:var(--muted);border-radius:999px;padding:7px 13px;font:inherit;font-size:12.8px;cursor:pointer;transition:color .15s,border-color .15s,background .15s}
+  .chip svg{width:15px;height:15px;flex:0 0 auto}
+  .chip:hover{color:var(--text)}
+  .chip[aria-pressed="true"]{border-color:rgba(227,168,87,.7);color:var(--text);background:var(--amber-soft)}
+
+  ul.list{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .item{display:flex;align-items:flex-start;gap:12px;background:#1a1613;border:1px solid var(--line);border-radius:12px;padding:12px 13px;animation:drop .2s ease}
+  @keyframes drop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.item{animation:none}.bar > i{transition:none}}
+  .check{flex:0 0 auto;width:23px;height:23px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line2);background:transparent;color:transparent;display:grid;place-items:center;cursor:pointer;padding:0;transition:background .15s,border-color .15s,color .15s}
+  .check svg{width:12px;height:12px}
+  .check:hover{border-color:var(--amber);color:rgba(227,168,87,.55)}
+  .item.done .check{background:var(--amber);border-color:var(--amber);color:#1d1405}
+  .ibody{flex:1 1 auto;min-width:0}
+  .ititle{font-size:15.5px;line-height:1.35;word-break:break-word}
+  .item.done .ititle{color:#94867c;text-decoration:line-through;text-decoration-color:rgba(148,134,124,.55)}
+  .imeta{display:flex;align-items:center;gap:12px;margin-top:6px;flex-wrap:wrap}
+  .tlabel{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dim)}
+  .tlabel svg{width:14px;height:14px}
+  .stars{display:flex;gap:1px}
+  .star{background:none;border:0;padding:0;width:18px;height:18px;color:#4b403a;cursor:pointer;display:block;transition:color .12s}
+  .star svg{width:18px;height:18px;fill:currentColor}
+  .star:hover{color:rgba(227,168,87,.6)}
+  .star.on{color:var(--amber)}
+  .del{flex:0 0 auto;background:none;border:0;color:#5f544c;font-size:19px;line-height:1;padding:2px 7px 5px;border-radius:8px;cursor:pointer;transition:color .15s,background .15s}
+  .del:hover{color:var(--wife);background:rgba(226,144,143,.1)}
+
+  .empty{margin-top:18px;border:1px dashed var(--line2);border-radius:14px;padding:26px 18px;text-align:center;color:var(--muted)}
+  .empty svg{width:34px;height:34px;opacity:.4;margin-bottom:10px}
+  .empty p{margin:0;font-size:14.5px;color:#cbbdb2}
+  .empty p.small{font-size:12.8px;color:var(--dim);margin-top:5px}
+
+  .carry{display:inline-block;margin-top:14px;background:none;border:0;color:var(--muted);font:inherit;font-size:12.8px;cursor:pointer;border-bottom:1px dashed var(--line2);padding:0 0 2px}
+  .carry:hover{color:var(--amber);border-bottom-color:rgba(227,168,87,.6)}
+
+  .side{display:flex;flex-direction:column;gap:14px}
+  .panel{background:rgba(29,25,22,.72);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .panel h2{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);font-family:inherit;font-weight:600;margin-bottom:10px}
+  .who{display:flex;flex-direction:column;gap:8px}
+  .who-row{display:flex;align-items:center;gap:8px;font-size:14px}
+  .who-row .dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:0 0 auto}
+  .who-row.wife{color:var(--wife)}
+  .who-row.me{color:var(--me)}
+  .who-row.active{font-weight:600}
+  .who-row .role{color:var(--dim);font-size:12px;margin-left:auto;font-weight:400}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+  .stat b{display:block;font-family:Georgia,serif;font-size:22px;font-weight:400;line-height:1.1}
+  .stat span{font-size:11.5px;color:var(--dim)}
+  .muted{color:var(--muted);font-size:12.5px;margin:0 0 10px}
+  .btn2{width:100%;background:#1a1512;border:1px solid var(--line2);color:var(--text);border-radius:10px;padding:10px 12px;font:inherit;font-size:13px;cursor:pointer;transition:border-color .15s,background .15s}
+  .btn2:hover{border-color:rgba(227,168,87,.6);background:#221c18}
+  details.settings summary{cursor:pointer;list-style:none;font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);font-weight:600;display:flex;align-items:center;gap:8px}
+  details.settings summary::-webkit-details-marker{display:none}
+  details.settings summary::before{content:"›";font-size:16px;line-height:1;transition:transform .15s}
+  details.settings[open] summary::before{transform:rotate(90deg)}
+  details.settings summary:hover{color:var(--text)}
+  .sfield{margin-top:12px}
+  .sfield label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+  .sfield input{padding:9px 11px;font-size:14px}
+  .sactions{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+
+  details.archive{margin-top:22px;border:1px solid var(--line);border-radius:14px;background:rgba(26,22,19,.6)}
+  details.archive > summary{cursor:pointer;padding:14px 18px;font-size:13px;color:var(--muted);list-style:none;display:flex;align-items:center;gap:9px}
+  details.archive > summary::-webkit-details-marker{display:none}
+  details.archive > summary::before{content:"›";font-size:17px;line-height:1;color:var(--dim);transition:transform .15s}
+  details.archive[open] > summary::before{transform:rotate(90deg)}
+  details.archive > summary:hover{color:var(--text)}
+  .archivebody{padding:2px 18px 16px;display:flex;flex-direction:column;gap:16px}
+  .awhead{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted);margin-bottom:7px}
+  .awdate{font-family:Georgia,serif;font-size:14.5px;color:#dccfc1}
+  .awowner{font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+  .awowner.wife{color:var(--wife)}
+  .awowner.me{color:var(--me)}
+  .awcount{margin-left:auto;color:var(--dim)}
+  ul.alist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+  .aitem{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#cbbdb2}
+  .aitem svg{width:13px;height:13px;opacity:.6;flex:0 0 auto}
+  .aitem.done{color:#7e7168}
+  .aitem.done .atext{text-decoration:line-through;text-decoration-color:rgba(126,113,104,.6)}
+  .astar{margin-left:auto;color:var(--amber);font-size:11.5px;letter-spacing:.08em;opacity:.85;white-space:nowrap}
+
+  .foot{margin-top:24px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--dim);border-top:1px solid rgba(51,43,38,.7);padding-top:18px}
+  .foot a{color:var(--muted)}
+  .foot a:hover{color:var(--amber)}
+  .footactions{display:flex;gap:8px}
+  .ghost{background:rgba(26,22,19,.7);border:1px solid var(--line);color:var(--muted);border-radius:9px;padding:7px 12px;font:inherit;font-size:12.5px;cursor:pointer}
+  .ghost:hover{color:var(--text);border-color:var(--line2)}
+  .warning{color:#e0b070}
+
+  .banner{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:rgba(227,168,87,.1);border:1px solid rgba(227,168,87,.45);border-radius:12px;padding:12px 14px;margin-bottom:18px;font-size:13.5px;color:#f0dfc8}
+  .banner .btn{font-size:13px;padding:8px 14px}
+  .banner .ghost{background:transparent;border-color:rgba(227,168,87,.3)}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#241e1a;border:1px solid var(--line2);border-radius:12px;padding:11px 12px 11px 16px;display:flex;align-items:center;gap:14px;box-shadow:0 20px 50px -20px #000;z-index:40;max-width:calc(100% - 28px)}
+  .toast span{font-size:13.5px;color:#ded1c5}
+  .toast button{background:none;border:0;color:var(--amber);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:2px 4px}
+
+  @media (max-width:620px){
+    .wrap{padding:0 14px}
+    .topbar-inner{padding:10px 14px;gap:10px}
+    .brand small{display:none}
+    .weeknav{flex:1 1 100%;justify-content:space-between}
+    .weeknav .weeklabel{flex:1 1 auto;min-width:0}
+    main{padding:18px 0 48px}
+    .card{padding:18px 16px 16px}
+    .field{grid-template-columns:1fr}
+    .btn{padding:12px 20px}
+    .stats{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="./">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.3L21 11l-6.6 2.7L12 20l-2.4-6.3L3 11l6.6-2.7z"/></svg></span>
+      <span>
+        <strong>Неделя интересов</strong>
+        <small>По очереди выбираем, что смотреть и во что играть</small>
+      </span>
+    </a>
+    <nav class="weeknav" aria-label="Недели">
+      <button type="button" id="prev" aria-label="Предыдущая неделя" title="Предыдущая неделя">‹</button>
+      <span class="weeklabel" id="navDates">—</span>
+      <button type="button" id="next" aria-label="Следующая неделя" title="Следующая неделя">›</button>
+      <button type="button" id="todayBtn">Текущая</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="banner" id="banner" hidden>
+    <span id="bannerText"></span>
+    <button class="btn" type="button" id="bannerImport">Добавить к себе</button>
+    <button class="ghost" type="button" id="bannerClose">Закрыть</button>
+  </div>
+
+  <div class="layout">
+    <section class="card">
+      <div class="cardhead">
+        <span class="owner wife" id="owner">Выбирает жена</span>
+        <h1 class="dates" id="dates">—</h1>
+        <p class="hint" id="hint"></p>
+      </div>
+
+      <div class="progress">
+        <div class="progress-top"><span id="count"></span><span id="percent"></span></div>
+        <div class="bar" role="progressbar" aria-labelledby="count" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barWrap"><i id="bar"></i></div>
+      </div>
+
+      <form class="add" id="addform" autocomplete="off">
+        <div class="field">
+          <input type="text" id="title" placeholder="Фильм, сериал или игра" aria-label="Что посмотреть или во что поиграть" maxlength="120">
+          <button class="btn" type="submit">Добавить</button>
+        </div>
+        <div class="chips" id="chips" role="group" aria-label="Тип"></div>
+      </form>
+
+      <ul class="list" id="list" aria-label="Список на неделю"></ul>
+      <div class="empty" id="empty">
+        <div aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7.5 4.5v15M16.5 4.5v15M3 12h4.5M16.5 12H21"/></svg>
+        </div>
+        <p>На эту неделю ещё ничего не выбрано.</p>
+        <p class="small">Напиши название выше — фильм, сериал, игра или что-то ещё.</p>
+      </div>
+
+      <button class="carry" type="button" id="carry" hidden></button>
+    </section>
+
+    <aside class="side">
+      <div class="panel">
+        <h2>Кто выбирает</h2>
+        <div class="who" id="who"></div>
+      </div>
+      <div class="panel">
+        <h2>Всего</h2>
+        <div class="stats" id="stats"></div>
+      </div>
+      <div class="panel">
+        <h2>Поделиться</h2>
+        <p class="muted">Ссылка перенесёт список в другой браузер или на телефон.</p>
+        <button class="btn2" type="button" id="share">Скопировать ссылку</button>
+      </div>
+      <details class="panel settings" id="settings">
+        <summary>Настройки</summary>
+        <div class="sfield">
+          <label for="nameWife">Имя в неделе жены</label>
+          <input type="text" id="nameWife" maxlength="24" autocomplete="off">
+        </div>
+        <div class="sfield">
+          <label for="nameMe">Твоё имя</label>
+          <input type="text" id="nameMe" maxlength="24" autocomplete="off">
+        </div>
+        <div class="sactions">
+          <button class="btn2" type="button" id="swapOrder">Поменять очерёдность</button>
+        </div>
+      </details>
+    </aside>
+  </div>
+
+  <details class="archive" id="archive" hidden>
+    <summary id="archiveLabel">Все недели</summary>
+    <div class="archivebody" id="archiveBody"></div>
+  </details>
+
+  <footer class="foot">
+    <div>
+      Данные хранятся в этом браузере.
+      <span class="warning" id="storageNote" hidden>Сохранить не удалось — изменения пропадут после закрытия.</span>
+      <a href="https://github.com/skyrillchanel2000-source/Week_of_Interests" target="_blank" rel="noopener">Исходники на GitHub</a>
+    </div>
+    <div class="footactions">
+      <button class="ghost" type="button" id="export">Экспорт</button>
+      <button class="ghost" type="button" id="import">Импорт</button>
+      <input type="file" id="file" accept="application/json,.json" hidden>
+    </div>
+  </footer>
+</main>
+
+<div class="toast" id="toast" hidden role="status" aria-live="polite">
+  <span id="toastText"></span>
+  <button type="button" id="toastUndo">Вернуть</button>
+</div>
+
+<noscript><div class="wrap" style="padding:20px">Для работы списка нужен JavaScript.</div></noscript>
+
+<script>
+(function(){
+  'use strict';
+
+  var BASE_WEEK = '2026-11-28';
+  var LS_KEY = 'interest-week.v1';
+  var MONTHS = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+  var ICONS = {
+    movie: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7.5 4.5v15M16.5 4.5v15M3 12h4.5M16.5 12H21"/></svg>',
+    series: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2.5" y="7.5" width="19" height="12.5" rx="2.5"/><path d="M8 3.6l4 3.9 4-3.9"/></svg>',
+    game: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 8h9.6a4 4 0 0 1 3.6 5.7l-1.2 2.6A2.4 2.4 0 0 1 16 17.6l-1.7-1.6H9.7L8 17.6a2.4 2.4 0 0 1-3.2-1.3l-1.2-2.6A4 4 0 0 1 7.2 8Z"/><path d="M9.4 11.2v2.6M8.1 12.5h2.6M15.4 11.6h.01M17 13.2h.01"/></svg>',
+    other: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.5l2.3 5.6 5.7 1.7-4.4 3.6.5 5.9L12 17.3l-4.1 3 .5-5.9-4.4-3.6 5.7-1.7z"/></svg>'
+  };
+  var TYPES = [
+    { id: 'movie', label: 'Кино' },
+    { id: 'series', label: 'Сериал' },
+    { id: 'game', label: 'Игра' },
+    { id: 'other', label: 'Другое' }
+  ];
+  var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 7"/></svg>';
+  var STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.4 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.8l6-.8z"/></svg>';
+
+  function $(s){ return document.querySelector(s); }
+  var ui = {
+    owner: $('#owner'), dates: $('#dates'), hint: $('#hint'),
+    count: $('#count'), percent: $('#percent'), bar: $('#bar'), barWrap: $('#barWrap'),
+    form: $('#addform'), title: $('#title'), chips: $('#chips'),
+    list: $('#list'), empty: $('#empty'), carry: $('#carry'),
+    who: $('#who'), stats: $('#stats'),
+    archive: $('#archive'), archiveLabel: $('#archiveLabel'), archiveBody: $('#archiveBody'),
+    prev: $('#prev'), next: $('#next'), todayBtn: $('#todayBtn'), navDates: $('#navDates'),
+    share: $('#share'), exportBtn: $('#export'), importBtn: $('#import'), file: $('#file'),
+    nameWife: $('#nameWife'), nameMe: $('#nameMe'), swapOrder: $('#swapOrder'),
+    banner: $('#banner'), bannerText: $('#bannerText'), bannerImport: $('#bannerImport'), bannerClose: $('#bannerClose'),
+    storageNote: $('#storageNote'), toast: $('#toast'), toastText: $('#toastText'), toastUndo: $('#toastUndo')
+  };
+
+  var storageOK = true;
+  var state = { names: { wife: 'Жена', me: 'Я' }, swap: 0, items: [] };
+  var selectedType = 'movie';
+  var today = new Date();
+  var todayISO = iso(today);
+  var viewWeek = isoWeekStart(today);
+  var lastRemoved = null;
+  var toastTimer = 0;
+  var pendingShared = null;
+
+  function pad(n){ return String(n).padStart(2, '0'); }
+  function iso(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parseISO(s){ var p = s.split('-'); return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])); }
+  function addDays(d, n){ var c = new Date(d.getFullYear(), d.getMonth(), d.getDate()); c.setDate(c.getDate() + n); return c; }
+  function isoWeekStart(d){
+    var c = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    var diff = (c.getDay() - 6 + 7) % 7;
+    return iso(addDays(c, -diff));
+  }
+  function weekIndex(weekISO){
+    return Math.round((parseISO(weekISO) - parseISO(BASE_WEEK)) / 604800000);
+  }
+  function ownerOf(weekISO){
+    var n = weekIndex(weekISO) + (state.swap ? 1 : 0);
+    return (((n % 2) + 2) % 2) === 0 ? 'wife' : 'me';
+  }
+  function nameOf(key){ return state.names[key] || (key === 'wife' ? 'Жена' : 'Я'); }
+  function ownerPhrase(key){ return key === 'me' ? 'Выбираешь ты' : 'Выбирает ' + nameOf(key); }
+  function fmtDay(d){ return d.getDate() + ' ' + MONTHS[d.getMonth()]; }
+  function fmtRange(weekISO){
+    var s = parseISO(weekISO);
+    return fmtDay(s) + ' — ' + fmtDay(addDays(s, 6));
+  }
+  function plural(n, forms){
+    var a = Math.abs(n) % 100, b = a % 10;
+    if (a > 10 && a < 20) return forms[2];
+    if (b > 1 && b < 5) return forms[1];
+    if (b === 1) return forms[0];
+    return forms[2];
+  }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+  function b64encode(str){
+    var bytes = new TextEncoder().encode(str), bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function b64decode(str){
+    var b = str.replace(/-/g, '+').replace(/_/g, '/');
+    var bin = atob(b + '==='.slice((b.length + 3) % 4));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  function load(){
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (raw) {
+        var p = JSON.parse(raw);
+        if (p && Array.isArray(p.items)) {
+          state.items = p.items.filter(function(i){ return i && typeof i.title === 'string' && typeof i.week === 'string'; });
+          if (p.names && typeof p.names.wife === 'string' && typeof p.names.me === 'string') state.names = p.names;
+          if (p.swap) state.swap = 1;
+        }
+      }
+    } catch (e) { storageOK = false; }
+  }
+  function save(){
+    if (!storageOK) return;
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify({ version: 1, names: state.names, swap: state.swap, items: state.items }));
+    } catch (e) {
+      storageOK = false;
+      ui.storageNote.hidden = false;
+    }
+  }
+
+  function el(tag, props){
+    var node = document.createElement(tag);
+    if (props) {
+      for (var k in props) {
+        if (!Object.prototype.hasOwnProperty.call(props, k)) continue;
+        var v = props[k];
+        if (v === null || v === undefined) continue;
+        if (k === 'class') node.className = v;
+        else if (k === 'text') node.textContent = v;
+        else if (k === 'html') node.innerHTML = v;
+        else if (k === 'dataset') Object.assign(node.dataset, v);
+        else if (k.slice(0, 2) === 'on') node.addEventListener(k.slice(2).toLowerCase(), v);
+        else node.setAttribute(k, v);
+      }
+    }
+    for (var i = 2; i < arguments.length; i++) {
+      var kid = arguments[i];
+      if (kid === null || kid === undefined || kid === false) continue;
+      if (Array.isArray(kid)) { kid.forEach(function(x){ if (x) node.append(x); }); }
+      else if (kid.nodeType) node.append(kid);
+      else node.append(document.createTextNode(String(kid)));
+    }
+    return node;
+  }
+
+  function weekItems(week){
+    return state.items.filter(function(i){ return i.week === week; })
+      .sort(function(a, b){
+        if (!!a.done !== !!b.done) return a.done ? 1 : -1;
+        return (a.created || 0) - (b.created || 0);
+      });
+  }
+
+  function hintText(week){
+    var cur = isoWeekStart(new Date());
+    if (week === cur) {
+      var end = addDays(parseISO(week), 6);
+      var left = Math.round((end - parseISO(todayISO)) / 86400000) + 1;
+      return 'Идёт сейчас · осталось ' + left + ' ' + plural(left, ['день', 'дня', 'дней']);
+    }
+    if (week < cur) return 'Неделя завершена';
+    var gap = weekIndex(week) - weekIndex(cur);
+    if (gap === 1) return 'Следующая неделя · старт ' + fmtDay(parseISO(week));
+    return 'Начнётся ' + fmtDay(parseISO(week));
+  }
+
+  function itemRow(item){
+    var type = TYPES.filter(function(t){ return t.id === item.type; })[0] || TYPES[3];
+    var li = el('li', { class: 'item' + (item.done ? ' done' : '') });
+
+    var check = el('button', {
+      class: 'check', type: 'button', html: CHECK_SVG,
+      'aria-pressed': String(!!item.done),
+      'aria-label': item.done ? 'Отметить как несделанное' : 'Отметить как сделанное',
+      onclick: function(){ item.done = !item.done; save(); render(); }
+    });
+
+    var stars = el('div', { class: 'stars' });
+    if (item.done) {
+      for (var n = 1; n <= 5; n++) {
+        (function(value){
+          stars.append(el('button', {
+            class: 'star' + ((item.rating || 0) >= value ? ' on' : ''),
+            type: 'button', html: STAR_SVG,
+            'aria-label': 'Оценка ' + value + ' из 5',
+            onclick: function(){
+              item.rating = (item.rating === value) ? 0 : value;
+              save(); render();
+            }
+          }));
+        })(n);
+      }
+    }
+
+    var body = el('div', { class: 'ibody' },
+      el('div', { class: 'ititle', text: item.title }),
+      el('div', { class: 'imeta' },
+        el('span', { class: 'tlabel', html: ICONS[type.id] + '<span>' + type.label + '</span>' }),
+        item.done ? stars : null
+      )
+    );
+
+    var del = el('button', {
+      class: 'del', type: 'button', text: '\u00D7',
+      'aria-label': 'Удалить «' + item.title + '»', title: 'Удалить',
+      onclick: function(){ removeItem(item.id); }
+    });
+
+    li.append(check, body, del);
+    return li;
+  }
+
+  function showToast(text){
+    clearTimeout(toastTimer);
+    ui.toastText.textContent = text;
+    ui.toast.hidden = false;
+    toastTimer = setTimeout(function(){ ui.toast.hidden = true; lastRemoved = null; }, 7000);
+  }
+
+  function removeItem(id){
+    var idx = -1;
+    for (var i = 0; i < state.items.length; i++) if (state.items[i].id === id) { idx = i; break; }
+    if (idx < 0) return;
+    lastRemoved = state.items.splice(idx, 1)[0];
+    save(); render();
+    showToast('Удалено: ' + lastRemoved.title);
+  }
+
+  function render(){
+    var week = viewWeek;
+    var owner = ownerOf(week);
+    var items = weekItems(week);
+    var done = items.filter(function(i){ return i.done; }).length;
+    var cur = isoWeekStart(new Date());
+    var pct = items.length ? Math.round(done / items.length * 100) : 0;
+
+    ui.owner.className = 'owner ' + owner;
+    ui.owner.textContent = ownerPhrase(owner);
+    ui.dates.textContent = fmtRange(week);
+    ui.hint.textContent = hintText(week);
+    ui.navDates.textContent = fmtRange(week);
+    ui.count.textContent = items.length
+      ? done + ' из ' + items.length + ' ' + plural(items.length, ['пункт', 'пункта', 'пунктов']) + ' готово'
+      : 'Пока ничего не выбрано';
+    ui.percent.textContent = items.length ? pct + '%' : '';
+    ui.bar.style.width = pct + '%';
+    ui.barWrap.setAttribute('aria-valuenow', String(pct));
+    ui.todayBtn.disabled = (week === cur);
+
+    ui.list.replaceChildren.apply(ui.list, items.map(itemRow));
+    ui.empty.hidden = items.length > 0;
+
+    var undone = items.length - done;
+    ui.carry.hidden = undone === 0;
+    if (undone > 0) {
+      ui.carry.textContent = 'Перенести ' + undone + ' ' + plural(undone, ['пункт', 'пункта', 'пунктов']) + ' на следующую неделю';
+    }
+
+    renderWho();
+    renderStats();
+    renderArchive();
+  }
+
+  function renderWho(){
+    var cur = isoWeekStart(new Date());
+    var curOwner = ownerOf(cur);
+    var rows = ['wife', 'me'].map(function(key){
+      var active = key === curOwner;
+      var label;
+      if (active) {
+        label = 'сейчас';
+      } else {
+        var w = addDays(parseISO(cur), 7);
+        label = 'с ' + fmtDay(w);
+      }
+      return el('div', { class: 'who-row ' + key + (active ? ' active' : '') },
+        el('span', { class: 'dot' }),
+        el('span', { text: nameOf(key) }),
+        el('span', { class: 'role', text: label })
+      );
+    });
+    ui.who.replaceChildren.apply(ui.who, rows);
+  }
+
+  function renderStats(){
+    var total = state.items.length;
+    var done = state.items.filter(function(i){ return i.done; }).length;
+    var rated = state.items.filter(function(i){ return i.rating > 0; });
+    var avg = rated.length ? (rated.reduce(function(s, i){ return s + i.rating; }, 0) / rated.length) : 0;
+    var weeks = {};
+    state.items.forEach(function(i){ weeks[i.week] = true; });
+
+    ui.stats.replaceChildren.apply(ui.stats, [
+      el('div', { class: 'stat' }, el('b', { text: String(total) }), el('span', { text: 'пунктов всего' })),
+      el('div', { class: 'stat' }, el('b', { text: String(done) }), el('span', { text: 'отмечено' })),
+      el('div', { class: 'stat' }, el('b', { text: avg ? avg.toFixed(1).replace('.', ',') : '—' }), el('span', { text: 'средняя оценка' })),
+      el('div', { class: 'stat' }, el('b', { text: String(Object.keys(weeks).length) }), el('span', { text: 'недель в списке' }))
+    ]);
+  }
+
+  function renderArchive(){
+    var weeks = [];
+    state.items.forEach(function(i){ if (i.week !== viewWeek && weeks.indexOf(i.week) < 0) weeks.push(i.week); });
+    weeks.sort().reverse();
+
+    if (!weeks.length) { ui.archive.hidden = true; return; }
+    ui.archive.hidden = false;
+    ui.archiveLabel.textContent = 'Все недели · ' + weeks.length;
+
+    ui.archiveBody.replaceChildren.apply(ui.archiveBody, weeks.map(function(w){
+      var items = state.items.filter(function(i){ return i.week === w; })
+        .sort(function(a, b){ return (a.created || 0) - (b.created || 0); });
+      var doneCount = items.filter(function(i){ return i.done; }).length;
+      var owner = ownerOf(w);
+
+      var rows = items.map(function(i){
+        var type = TYPES.filter(function(t){ return t.id === i.type; })[0] || TYPES[3];
+        return el('li', { class: 'aitem' + (i.done ? ' done' : '') },
+          el('span', { html: ICONS[type.id] }),
+          el('span', { class: 'atext', text: i.title }),
+          i.rating ? el('span', { class: 'astar', text: '\u2605'.repeat(i.rating) }) : null
+        );
+      });
+
+      return el('div', null,
+        el('div', { class: 'awhead' },
+          el('span', { class: 'awdate', text: fmtRange(w) }),
+          el('span', { class: 'awowner ' + owner, text: nameOf(owner) }),
+          el('span', { class: 'awcount', text: doneCount + '/' + items.length })
+        ),
+        el('ul', { class: 'alist' }, rows)
+      );
+    }));
+  }
+
+  function buildChips(){
+    ui.chips.replaceChildren.apply(ui.chips, TYPES.map(function(t){
+      return el('button', {
+        class: 'chip', type: 'button', dataset: { type: t.id },
+        'aria-pressed': String(t.id === selectedType),
+        html: ICONS[t.id] + '<span>' + t.label + '</span>',
+        onclick: function(){
+          selectedType = t.id;
+          Array.prototype.forEach.call(ui.chips.children, function(b){
+            b.setAttribute('aria-pressed', String(b.dataset.type === selectedType));
+          });
+        }
+      });
+    }));
+  }
+
+  function addItem(title){
+    var value = String(title || '').trim();
+    if (!value) { ui.title.focus(); return; }
+    state.items.push({ id: uid(), week: viewWeek, title: value, type: selectedType, done: false, rating: 0, created: Date.now() });
+    ui.title.value = '';
+    save(); render();
+    ui.title.focus();
+  }
+
+  ui.form.addEventListener('submit', function(e){ e.preventDefault(); addItem(ui.title.value); });
+  ui.prev.addEventListener('click', function(){ viewWeek = iso(addDays(parseISO(viewWeek), -7)); render(); });
+  ui.next.addEventListener('click', function(){ viewWeek = iso(addDays(parseISO(viewWeek), 7)); render(); });
+  ui.todayBtn.addEventListener('click', function(){ viewWeek = isoWeekStart(new Date()); render(); });
+
+  ui.carry.addEventListener('click', function(){
+    var next = iso(addDays(parseISO(viewWeek), 7));
+    var moved = 0;
+    state.items.forEach(function(i){ if (i.week === viewWeek && !i.done) { i.week = next; moved++; } });
+    if (!moved) return;
+    save(); render();
+    showToast('Перенесено на ' + fmtRange(next) + ': ' + moved);
+  });
+
+  ui.toastUndo.addEventListener('click', function(){
+    if (lastRemoved) { state.items.push(lastRemoved); lastRemoved = null; save(); render(); }
+    clearTimeout(toastTimer);
+    ui.toast.hidden = true;
+  });
+
+  function mergeItems(incoming){
+    var known = {};
+    state.items.forEach(function(i){ known[i.id] = true; });
+    var added = 0;
+    incoming.forEach(function(i){
+      if (!i || typeof i.title !== 'string' || typeof i.week !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(i.week)) return;
+      var id = i.id || uid();
+      if (known[id]) return;
+      known[id] = true;
+      state.items.push({
+        id: id, week: i.week, title: i.title.slice(0, 120),
+        type: ICONS[i.type] ? i.type : 'other',
+        done: !!i.done, rating: Number(i.rating) || 0,
+        created: Number(i.created) || Date.now()
+      });
+      added++;
+    });
+    return added;
+  }
+
+  ui.exportBtn.addEventListener('click', function(){
+    var data = JSON.stringify({ version: 1, exported: new Date().toISOString(), names: state.names, items: state.items }, null, 2);
+    var blob = new Blob([data], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'интересы-' + todayISO + '.json';
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+  });
+
+  ui.importBtn.addEventListener('click', function(){ ui.file.click(); });
+
+  ui.file.addEventListener('change', function(){
+    var f = ui.file.files && ui.file.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try {
+        var parsed = JSON.parse(String(reader.result));
+        var incoming = Array.isArray(parsed) ? parsed : (parsed && parsed.items);
+        if (!Array.isArray(incoming)) throw new Error('format');
+        if (parsed.names && typeof parsed.names.wife === 'string') {
+          state.names = { wife: parsed.names.wife.slice(0, 24), me: String(parsed.names.me || 'Я').slice(0, 24) };
+          ui.nameWife.value = state.names.wife;
+          ui.nameMe.value = state.names.me;
+        }
+        var added = mergeItems(incoming);
+        save(); render();
+        showToast('Импортировано записей: ' + added);
+      } catch (err) {
+        showToast('Не удалось прочитать файл');
+      } finally {
+        ui.file.value = '';
+      }
+    };
+    reader.readAsText(f);
+  });
+
+  ui.share.addEventListener('click', function(){
+    var payload = { v: 1, n: state.names, i: state.items.map(function(i){
+      return { i: i.id, w: i.week, t: i.title, y: i.type, d: i.done ? 1 : 0, r: i.rating || 0, c: i.created || 0 };
+    }) };
+    var url = location.origin + location.pathname + '#l=' + b64encode(JSON.stringify(payload));
+    if (url.length > 7000) { showToast('Слишком длинный список для ссылки — используйте экспорт'); return; }
+    var done = function(){
+      showToast('Ссылка скопирована');
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, function(){ window.prompt('Скопируйте ссылку:', url); });
+    } else {
+      window.prompt('Скопируйте ссылку:', url);
+    }
+  });
+
+  ui.nameWife.addEventListener('change', function(){
+    state.names.wife = ui.nameWife.value.trim().slice(0, 24) || 'Жена';
+    ui.nameWife.value = state.names.wife;
+    save(); render();
+  });
+  ui.nameMe.addEventListener('change', function(){
+    state.names.me = ui.nameMe.value.trim().slice(0, 24) || 'Я';
+    ui.nameMe.value = state.names.me;
+    save(); render();
+  });
+  ui.swapOrder.addEventListener('click', function(){
+    state.swap = state.swap ? 0 : 1;
+    save(); render();
+    showToast('Очерёдность изменена');
+  });
+
+  function unpackShared(str){
+    var payload = JSON.parse(b64decode(str));
+    var items = (payload.i || []).map(function(x){
+      return { id: x.i, week: x.w, title: x.t, type: x.y, done: !!x.d, rating: Number(x.r) || 0, created: Number(x.c) || Date.now() };
+    });
+    return { names: payload.n || null, items: items };
+  }
+
+  function checkHash(){
+    var h = location.hash || '';
+    if (h.indexOf('#l=') !== 0) { ui.banner.hidden = true; pendingShared = null; return; }
+    try {
+      pendingShared = unpackShared(h.slice(3));
+      var n = pendingShared.items.length;
+      ui.bannerText.textContent = 'Открыт список по ссылке: ' + n + ' ' + plural(n, ['пункт', 'пункта', 'пунктов']) + '.';
+      ui.banner.hidden = false;
+    } catch (e) {
+      ui.banner.hidden = true;
+    }
+  }
+
+  ui.bannerImport.addEventListener('click', function(){
+    if (!pendingShared) return;
+    if (pendingShared.names && typeof pendingShared.names.wife === 'string') {
+      state.names = { wife: String(pendingShared.names.wife).slice(0, 24), me: String(pendingShared.names.me || 'Я').slice(0, 24) };
+      ui.nameWife.value = state.names.wife;
+      ui.nameMe.value = state.names.me;
+    }
+    var added = mergeItems(pendingShared.items);
+    save(); render();
+    ui.banner.hidden = true;
+    history.replaceState(null, '', location.pathname + location.search);
+    showToast(added ? 'Добавлено записей: ' + added : 'Всё уже было в списке');
+  });
+
+  ui.bannerClose.addEventListener('click', function(){
+    ui.banner.hidden = true;
+    pendingShared = null;
+    history.replaceState(null, '', location.pathname + location.search);
+  });
+
+  window.addEventListener('hashchange', checkHash);
+
+  load();
+  ui.nameWife.value = state.names.wife;
+  ui.nameMe.value = state.names.me;
+  buildChips();
+  render();
+  checkHash();
+  if (!storageOK) ui.storageNote.hidden = false;
+})();
+</script>
+</body>
+</html>
