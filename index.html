@@ -221,6 +221,12 @@
   .accinfo{min-width:0}
   .accinfo b{display:block;font-size:13px;font-weight:500;word-break:break-all}
   .accinfo span{display:block;font-size:11.5px;color:var(--dim)}
+  .slotpick{display:flex;flex-direction:column;gap:6px}
+  .slotbtn{display:flex;align-items:center;gap:8px;width:100%;background:#1a1512;border:1px solid var(--line2);color:var(--text);border-radius:10px;padding:8px 11px;font:inherit;font-size:12.8px;cursor:pointer;text-align:left;transition:border-color .15s,background .15s,color .15s}
+  .slotbtn:hover{border-color:rgba(227,168,87,.6);background:#221c18}
+  .slotbtn.on{border-color:rgba(131,187,170,.65);background:rgba(131,187,170,.1);color:var(--me)}
+  .slotbtn small{margin-left:auto;color:var(--dim);font-size:11px;white-space:nowrap}
+  .slotbtn.on small{color:var(--me)}
 
   @media (max-width:620px){
     .wrap{padding:0 14px}
@@ -291,6 +297,10 @@
       <div class="afield">
         <label for="accName">Моё имя в списке</label>
         <input type="text" id="accName" maxlength="24" autocomplete="nickname" placeholder="Имя или псевдоним">
+      </div>
+      <div class="afield">
+        <label>Кто вы в списке</label>
+        <div class="slotpick" id="slotPick"></div>
       </div>
       <div class="sactions">
         <button class="btn2" type="button" id="accNameSave">Сохранить имя</button>
@@ -470,7 +480,7 @@
     accountBtn: $('#accountBtn'), accountPanel: $('#accountPanel'),
     authGuest: $('#authGuest'), authMember: $('#authMember'),
     accEmail: $('#accEmail'), accSlot: $('#accSlot'), accAvatar: $('#accAvatar'),
-    accName: $('#accName'), accNameSave: $('#accNameSave'),
+    accName: $('#accName'), accNameSave: $('#accNameSave'), slotPick: $('#slotPick'),
     authEmail: $('#authEmail'), authPass: $('#authPass'), authIn: $('#authIn'), authUp: $('#authUp'), authOut: $('#authOut'), authNote: $('#authNote'),
     listCode: $('#listCode'), joinList: $('#joinList'), rekeyList: $('#rekeyList'), newList: $('#newList'),
     banner: $('#banner'), bannerText: $('#bannerText'), bannerImport: $('#bannerImport'), bannerClose: $('#bannerClose'),
@@ -674,7 +684,8 @@
             : await sb.from('items').upsert(op.row);
         } catch (err) { failed = err; break; }
         if (res && res.error) { failed = res.error; break; }
-        syncQueue.shift();
+        var doneIdx = syncQueue.indexOf(op);
+        if (doneIdx >= 0) syncQueue.splice(doneIdx, 1);
         saveQueue();
       }
       flushing = false;
@@ -784,7 +795,6 @@
       }
       await pull();
       await updateAuthUI();
-      bindMe();
       viewStart = currentStart();
       render();
       flush();
@@ -1419,6 +1429,15 @@
     ui.accountBtn.append(el('span', { class: 'acclabel', text: label }));
     ui.accountBtn.title = anon ? 'Войти по email' : (myEmail || label);
     ui.accountBtn.setAttribute('aria-expanded', String(!ui.accountPanel.hidden));
+    if (anon) {
+      ui.slotPick.replaceChildren();
+    } else {
+      ui.accEmail.textContent = myEmail || 'Аккаунт';
+      ui.accSlot.textContent = slot ? 'Вы: ' + nameOf(slot) : 'Выберите, кто вы';
+      ui.accAvatar.textContent = letter;
+      if (document.activeElement !== ui.accName) ui.accName.value = slot ? nameOf(slot) : '';
+      renderSlotPick();
+    }
   }
   function toggleAccount(force){
     var open = (force === undefined) ? ui.accountPanel.hidden : !!force;
@@ -1440,33 +1459,15 @@
       if (anon) {
         authNote('Вход не выполнен — список работает и так, но устройство вас не узнаёт.');
       } else {
-        var slot = mySlot();
-        ui.accEmail.textContent = myEmail || 'Аккаунт';
-        ui.accSlot.textContent = slot ? 'Вы: ' + nameOf(slot) : 'Слот ещё не назначен';
-        ui.accAvatar.textContent = ((slot ? nameOf(slot) : myEmail) || '?').trim().charAt(0).toUpperCase() || '?';
-        ui.accName.value = slot ? nameOf(slot) : '';
         authNote('');
       }
       renderAccount();
     } catch (e) { /* тихо */ }
   }
-  function bindMe(){
-    if (!myUserId) return '';
-    if (state.meta.u1 === myUserId) return 'wife';
-    if (state.meta.u2 === myUserId) return 'me';
-    var free = [];
-    if (!state.meta.u1) free.push('wife');
-    if (!state.meta.u2) free.push('me');
-    if (!free.length) { authNote('В этом списке уже два участника с другими аккаунтами'); return ''; }
-    var slot = free[0];
-    if (free.length > 1) {
-      if (free.indexOf('wife') >= 0 && state.meta.n1 === 'Пользователь 1') slot = 'wife';
-      else if (free.indexOf('me') >= 0 && state.meta.n2 === 'Пользователь 2') slot = 'me';
-    }
-    if (slot === 'wife') state.meta.u1 = myUserId; else state.meta.u2 = myUserId;
-    save(); pushMeta(); render();
-    askName();
-    return slot;
+  function bindMe(){ return mySlot(); }
+  function askSlotChoice(){
+    toggleAccount(true);
+    authNote('Выберите, кто вы в этом списке: Пользователь 1 или 2.');
   }
   function askName(){
     toggleAccount(true);
@@ -1476,19 +1477,53 @@
       ui.accName.select();
     }, 60);
   }
-  function saveMyName(){
+  function saveMyName(close){
     var slot = mySlot();
     if (!slot) {
-      slot = bindMe();
-      if (!slot) { authNote('Сначала войдите, чтобы задать имя'); return; }
+      askSlotChoice();
+      return;
     }
     var value = String(ui.accName.value || '').trim().slice(0, 24);
     if (!value) value = 'Пользователь ' + (slot === 'wife' ? 1 : 2);
     if (slot === 'wife') state.meta.n1 = value; else state.meta.n2 = value;
     ui.accName.value = value;
     save(); pushMeta(); render();
-    toggleAccount(false);
+    if (close !== false) toggleAccount(false);
     showToast('Имя сохранено: ' + value);
+    setTimeout(function(){
+      var pending = syncQueue.some(function(op){
+        return (op.op === 'delete' ? op.id : op.row.id) === metaId();
+      });
+      if (pending) showToast('Имя не ушло в облако — проверьте связь');
+    }, 2500);
+  }
+  function renderSlotPick(){
+    if (!myUserId) { ui.slotPick.replaceChildren(); return; }
+    var rows = ['wife', 'me'].map(function(key){
+      var uid = key === 'wife' ? state.meta.u1 : state.meta.u2;
+      var mine = !!uid && uid === myUserId;
+      var busy = !!uid && !mine;
+      return el('button', {
+        class: 'slotbtn' + (mine ? ' on' : ''), type: 'button', title: 'Выбрать этот слот',
+        onclick: function(){ chooseSlot(key); }
+      },
+        el('span', { text: nameOf(key) }),
+        el('small', { text: mine ? 'вы' : busy ? 'занят' : 'свободно' })
+      );
+    });
+    ui.slotPick.replaceChildren.apply(ui.slotPick, rows);
+  }
+  function chooseSlot(key){
+    if (!myUserId) { authNote('Сначала войдите'); return; }
+    var uKey = key === 'wife' ? 'u1' : 'u2';
+    var otherKey = key === 'wife' ? 'u2' : 'u1';
+    if (state.meta[uKey] === myUserId) { askName(); return; }
+    if (state.meta[uKey] && !window.confirm('Слот «' + nameOf(key) + '» занят другим аккаунтом. Забрать его себе?')) return;
+    if (state.meta[otherKey] === myUserId) state.meta[otherKey] = '';
+    state.meta[uKey] = myUserId;
+    save(); pushMeta(); render();
+    showToast('Теперь вы — ' + nameOf(key));
+    askName();
   }
   async function doAuth(mode){
     if (!sb) { authNote('Облако недоступно'); return; }
@@ -1507,9 +1542,9 @@
       }
       ui.authPass.value = '';
       await updateAuthUI();
-      var slot = bindMe();
       render();
-      if (slot) askName();
+      if (!myUserId) { authNote('Вход не выполнен'); return; }
+      if (mySlot()) askName(); else askSlotChoice();
     } catch (e) {
       authNote(authMessage(e));
     }
@@ -1525,10 +1560,11 @@
     } catch (e) { authNote(authMessage(e)); }
   });
   ui.accountBtn.addEventListener('click', function(){ toggleAccount(); });
-  ui.accNameSave.addEventListener('click', saveMyName);
+  ui.accNameSave.addEventListener('click', function(){ saveMyName(true); });
   ui.accName.addEventListener('keydown', function(e){
-    if (e.key === 'Enter') { e.preventDefault(); saveMyName(); }
+    if (e.key === 'Enter') { e.preventDefault(); saveMyName(true); }
   });
+  ui.accName.addEventListener('change', function(){ if (myUserId) saveMyName(false); });
   document.addEventListener('click', function(e){
     if (ui.accountPanel.hidden) return;
     if (ui.accountPanel.contains(e.target) || ui.accountBtn.contains(e.target)) return;
@@ -1557,7 +1593,6 @@
       setStatus('busy', 'Загружаю список…');
       pull().then(async function(){
         await updateAuthUI();
-        bindMe();
         viewStart = currentStart();
         render(); flush();
       }, function(e){ setStatus('err', bootMessage(e)); });
