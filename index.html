@@ -872,9 +872,9 @@
   function ownerOf(start){ return turnOf(start) === 0 ? 'wife' : 'me'; }
   function nextTurn(start){
     var prev = '';
-    Object.keys(state.periods).forEach(function(s){ if (s < start && (!prev || s > prev)) prev = s; });
-    if (!prev) return 0;
-    return 1 - turnOf(prev);
+    allStarts().forEach(function(s){ if (s < start && (!prev || s > prev)) prev = s; });
+    if (prev) return 1 - turnOf(prev);
+    return (((weekIndex(start) % 2) + 2) % 2) === 0 ? 0 : 1;
   }
   function ensurePeriod(start){
     if (state.periods[start]) return state.periods[start];
