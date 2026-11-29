@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#131110">
 <title>Неделя интересов — что посмотреть и во что поиграть</title>
-<meta name="description" content="Неделя интересов: по очереди выбираем фильмы, сериалы и игры и отмечаем, что уже посмотрели.">
+<meta name="description" content="Неделя интересов: по очереди выбираем фильмы, сериалы, аниме и игры и отмечаем, что уже посмотрели.">
 <meta property="og:title" content="Неделя интересов">
 <meta property="og:description" content="По очереди выбираем, что смотреть и во что играть.">
 <meta property="og:type" content="website">
@@ -131,6 +131,28 @@
   .star.on{color:var(--amber)}
   .del{flex:0 0 auto;background:none;border:0;color:#5f544c;font-size:19px;line-height:1;padding:2px 7px 5px;border-radius:8px;cursor:pointer;transition:color .15s,background .15s}
   .del:hover{color:var(--wife);background:rgba(226,144,143,.1)}
+
+  .seriesbox{margin-top:10px;display:flex;flex-direction:column;gap:10px;background:rgba(26,22,19,.65);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+  .seriesrow{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+  .slabel{font-size:12.5px;color:var(--muted)}
+  .mini{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted)}
+  .mini input{width:78px;background:#15110f;border:1px solid var(--line2);color:var(--text);border-radius:9px;padding:6px 9px;font:inherit;font-size:13px}
+  .mini input:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(227,168,87,.14)}
+
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:20px 0 0}
+  .tab{display:inline-flex;align-items:center;gap:7px;background:#1a1512;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:7px 12px;font:inherit;font-size:12.8px;cursor:pointer;transition:color .15s,border-color .15s,background .15s}
+  .tab:hover{color:var(--text)}
+  .tab[aria-pressed="true"]{background:var(--amber-soft);border-color:rgba(227,168,87,.7);color:var(--text)}
+  .tab .n{font-size:11px;color:var(--dim);background:#241e1a;border-radius:999px;padding:1px 6px;min-width:20px;text-align:center;font-variant-numeric:tabular-nums}
+  .tab[aria-pressed="true"] .n{color:var(--amber);background:rgba(227,168,87,.13)}
+
+  .fbadge{display:inline-flex;align-items:center;font-size:11px;color:#c9b9a8;border:1px solid var(--line2);border-radius:999px;padding:2px 8px;line-height:1.5}
+  .epcount{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
+  .epcount .eplabel{color:var(--dim);margin-right:2px}
+  .epbtn{width:22px;height:22px;border-radius:50%;border:1px solid var(--line2);background:#1a1512;color:var(--muted);font:inherit;font-size:14px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0 0 2px}
+  .epbtn:hover{border-color:var(--amber);color:var(--text)}
+  .epnum{min-width:20px;text-align:center;color:var(--text);font-variant-numeric:tabular-nums}
+  .eptotal{color:var(--dim)}
 
   .empty{margin-top:18px;border:1px dashed var(--line2);border-radius:14px;padding:26px 18px;text-align:center;color:var(--muted)}
   .empty svg{width:34px;height:34px;opacity:.4;margin-bottom:10px}
@@ -354,19 +376,34 @@
 
       <form class="add" id="addform" autocomplete="off">
         <div class="field">
-          <input type="text" id="title" placeholder="Фильм, сериал или игра" aria-label="Что посмотреть или во что поиграть" maxlength="120">
+          <input type="text" id="title" placeholder="Кино, сериал, аниме или игра" aria-label="Что посмотреть или во что поиграть" maxlength="120">
           <button class="btn" type="submit">Добавить</button>
         </div>
         <div class="chips" id="chips" role="group" aria-label="Тип"></div>
+        <div class="seriesbox" id="seriesBox" hidden>
+          <div class="seriesrow">
+            <span class="slabel">Формат</span>
+            <div class="chips" id="formatChips" role="group" aria-label="Формат" style="margin:0">
+              <button class="chip" type="button" data-format="full">Полнометражный</button>
+              <button class="chip" type="button" data-format="short">Короткометражный</button>
+            </div>
+          </div>
+          <div class="seriesrow">
+            <label class="mini" for="epNow">Серия <input type="number" id="epNow" min="0" max="9999" step="1" value="0" inputmode="numeric"></label>
+            <label class="mini" for="epTotal">Всего серий <input type="number" id="epTotal" min="0" max="9999" step="1" value="0" inputmode="numeric"></label>
+          </div>
+        </div>
       </form>
+
+      <div class="tabs" id="tabs" role="group" aria-label="Тематика"></div>
 
       <ul class="list" id="list" aria-label="Список на период"></ul>
       <div class="empty" id="empty">
         <div aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7.5 4.5v15M16.5 4.5v15M3 12h4.5M16.5 12H21"/></svg>
         </div>
-        <p>На этот период ещё ничего не выбрано.</p>
-        <p class="small">Напиши название выше — фильм, сериал, игра или что-то ещё.</p>
+        <p id="emptyText">На этот период ещё ничего не выбрано.</p>
+        <p class="small" id="emptyHint">Напиши название выше — фильм, сериал, аниме, игра или что-то ещё.</p>
       </div>
 
       <button class="carry" type="button" id="carry" hidden></button>
@@ -451,15 +488,39 @@
   var ICONS = {
     movie: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7.5 4.5v15M16.5 4.5v15M3 12h4.5M16.5 12H21"/></svg>',
     series: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2.5" y="7.5" width="19" height="12.5" rx="2.5"/><path d="M8 3.6l4 3.9 4-3.9"/></svg>',
+    anime: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 3.2l1.9 5.1 5.1 1.9-5.1 1.9-1.9 5.1-1.9-5.1L3.6 10.2l5.1-1.9z"/><path d="M17.7 15.2l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>',
     game: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 8h9.6a4 4 0 0 1 3.6 5.7l-1.2 2.6A2.4 2.4 0 0 1 16 17.6l-1.7-1.6H9.7L8 17.6a2.4 2.4 0 0 1-3.2-1.3l-1.2-2.6A4 4 0 0 1 7.2 8Z"/><path d="M9.4 11.2v2.6M8.1 12.5h2.6M15.4 11.6h.01M17 13.2h.01"/></svg>',
     other: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.5l2.3 5.6 5.7 1.7-4.4 3.6.5 5.9L12 17.3l-4.1 3 .5-5.9-4.4-3.6 5.7-1.7z"/></svg>'
   };
   var TYPES = [
     { id: 'movie', label: 'Кино' },
     { id: 'series', label: 'Сериал' },
+    { id: 'anime', label: 'Аниме' },
     { id: 'game', label: 'Игра' },
     { id: 'other', label: 'Другое' }
   ];
+  var TABS = [
+    { id: 'all', label: 'Все' },
+    { id: 'movie', label: 'Кино' },
+    { id: 'series', label: 'Сериалы' },
+    { id: 'anime', label: 'Аниме' },
+    { id: 'game', label: 'Игры' },
+    { id: 'other', label: 'Другое' }
+  ];
+  var FORMATS = [
+    { id: 'full', label: 'Полнометражный' },
+    { id: 'short', label: 'Короткометражный' }
+  ];
+  function typeInfo(id){
+    for (var i = 0; i < TYPES.length; i++) if (TYPES[i].id === id) return TYPES[i];
+    return TYPES[TYPES.length - 1];
+  }
+  function formatLabel(id){
+    for (var i = 0; i < FORMATS.length; i++) if (FORMATS[i].id === id) return FORMATS[i].label;
+    return '';
+  }
+  function isSerialLike(t){ return t === 'series' || t === 'anime'; }
+
   var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 7"/></svg>';
   var ACCOUNT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8.2" r="3.4"/><path d="M4.8 20c.7-3.7 3.6-5.6 7.2-5.6s6.5 1.9 7.2 5.6"/></svg>';
   var STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.4 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.8l6-.8z"/></svg>';
@@ -469,6 +530,8 @@
     owner: $('#owner'), dates: $('#dates'), hint: $('#hint'),
     count: $('#count'), percent: $('#percent'), bar: $('#bar'), barWrap: $('#barWrap'),
     form: $('#addform'), title: $('#title'), chips: $('#chips'),
+    seriesBox: $('#seriesBox'), formatChips: $('#formatChips'), epNow: $('#epNow'), epTotal: $('#epTotal'),
+    tabs: $('#tabs'), emptyText: $('#emptyText'), emptyHint: $('#emptyHint'),
     list: $('#list'), empty: $('#empty'), carry: $('#carry'),
     who: $('#who'), stats: $('#stats'),
     archive: $('#archive'), archiveLabel: $('#archiveLabel'), archiveBody: $('#archiveBody'),
@@ -495,6 +558,9 @@
     items: []
   };
   var selectedType = 'movie';
+  var filterType = 'all';
+  var addFormat = 'full';
+  var extras = {};
   var todayISO = iso(new Date());
   var viewStart = todayISO;
   var lastRemoved = null;
@@ -570,27 +636,87 @@
   }
   function periodTitle(p){ return 'd' + p.days + 't' + (p.turn ? 1 : 0); }
 
-  function rowToItem(r){
+  function extraId(id){ return listCode + '-e' + String(id).slice(listPrefix().length); }
+  function clampEp(v){
+    var n = Math.round(Number(v));
+    if (!isFinite(n) || n < 0) return 0;
+    return Math.min(n, 9999);
+  }
+  function normExtras(o){
+    o = o || {};
     return {
+      k: o.k === 'anime' ? 'anime' : '',
+      f: (o.f === 'full' || o.f === 'short') ? o.f : '',
+      e: clampEp(o.e),
+      t: clampEp(o.t)
+    };
+  }
+  function parseExtra(text){
+    try { return normExtras(JSON.parse(String(text || '{}'))); } catch (e) { return normExtras({}); }
+  }
+  function findItem(id){
+    for (var i = 0; i < state.items.length; i++) if (state.items[i].id === id) return state.items[i];
+    return null;
+  }
+  function applyExtrasTo(it){
+    if (!it) return it;
+    var x = extras[it.id];
+    if (!x) return it;
+    if (x.k === 'anime') it.type = 'anime';
+    it.format = x.f;
+    it.ep = x.e;
+    it.eps = x.t;
+    return it;
+  }
+  function syncExtras(i){
+    if (!i) return;
+    if (hasExtras(i)) {
+      extras[i.id] = normExtras({ k: i.type === 'anime' ? 'anime' : '', f: i.format, e: i.ep, t: i.eps });
+    } else {
+      delete extras[i.id];
+    }
+  }
+  function hasExtras(i){
+    if (!i) return false;
+    return i.type === 'anime' || i.format === 'full' || i.format === 'short' || Number(i.ep) > 0 || Number(i.eps) > 0;
+  }
+
+  function rowToItem(r){
+    return applyExtrasTo({
       id: String(r.id),
       week: String(r.week).slice(0, 10),
       title: r.title,
       type: ICONS[r.type] ? r.type : 'other',
       done: !!r.done,
       rating: Number(r.rating) || 0,
-      created: Number(r.created) || 0
-    };
+      created: Number(r.created) || 0,
+      format: '',
+      ep: 0,
+      eps: 0
+    });
   }
   function itemToRow(i){
     return {
       id: i.id,
       week: i.week,
       title: i.title,
-      type: ICONS[i.type] ? i.type : 'other',
+      type: i.type === 'anime' ? 'series' : (ICONS[i.type] ? i.type : 'other'),
       done: !!i.done,
       rating: Number(i.rating) || 0,
       created: Number(i.created) || 0
     };
+  }
+  function extraRowFor(i){
+    var x = extras[i.id] || normExtras({ k: i.type === 'anime' ? 'anime' : '', f: i.format, e: i.ep, t: i.eps });
+    return {
+      id: extraId(i.id), week: i.week,
+      title: JSON.stringify({ k: x.k, f: x.f, e: x.e, t: x.t }),
+      type: 'other', done: false, rating: 0, created: 0
+    };
+  }
+  function enqueueItem(i){
+    enqueue({ op: 'upsert', row: itemToRow(i) });
+    if (hasExtras(i)) enqueue({ op: 'upsert', row: extraRowFor(i) });
   }
   function periodRow(start){
     var p = state.periods[start];
@@ -606,6 +732,11 @@
     if (id.indexOf(pre) === 0) {
       var s = id.slice(pre.length);
       if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return { kind: 'period', start: s, value: parsePeriod(r.title, s) };
+    }
+    var exPre = listCode + '-e';
+    if (id.indexOf(exPre) === 0) {
+      var rest = id.slice(exPre.length);
+      if (/^[a-z0-9]{3,}$/.test(rest)) return { kind: 'extra', itemId: listPrefix() + rest, value: parseExtra(r.title) };
     }
     return { kind: 'item', value: rowToItem(r) };
   }
@@ -623,15 +754,35 @@
       else state.periods[c.start] = c.value;
       return 'period';
     }
+    if (c.kind === 'extra') {
+      var target = findItem(c.itemId);
+      if (del) {
+        delete extras[c.itemId];
+        if (target) {
+          target.format = '';
+          target.ep = 0;
+          target.eps = 0;
+          if (target.type === 'anime') target.type = 'series';
+        }
+      } else {
+        extras[c.itemId] = c.value;
+        applyExtrasTo(target);
+      }
+      return 'extra';
+    }
     var it = c.value;
     if (del) {
+      delete extras[it.id];
       state.items = state.items.filter(function(i){ return i.id !== it.id; });
       return 'item';
     }
-    for (var i = 0; i < state.items.length; i++) {
-      if (state.items[i].id === it.id) { state.items[i] = it; return 'item'; }
+    var found = findItem(it.id);
+    if (found) {
+      for (var k in it) if (Object.prototype.hasOwnProperty.call(it, k)) found[k] = it[k];
+      applyExtrasTo(found);
+      return 'item';
     }
-    state.items.push(it);
+    state.items.push(applyExtrasTo(it));
     return 'item';
   }
 
@@ -726,17 +877,20 @@
     var sawMeta = false;
     state.items = [];
     state.periods = {};
+    extras = {};
     state.meta = localMeta;
     (res.data || []).forEach(function(r){
       if (String(r.id) === metaId()) sawMeta = true;
       applyRow(r, false);
     });
+    state.items.forEach(applyExtrasTo);
     syncQueue.forEach(function(op){
       var id = op.op === 'delete' ? op.id : op.row.id;
       if (!inList(id)) return;
       if (op.op === 'delete') applyRow({ id: id, week: '', title: '', type: 'other', done: false, rating: 0, created: 0 }, true);
       else applyRow(op.row, false);
     });
+    state.items.forEach(applyExtrasTo);
     if (!sawMeta && hasLocalMeta()) pushMeta();
     save();
     render();
@@ -789,7 +943,7 @@
         var known = {};
         (res.data || []).forEach(function(r){ known[r.id] = true; });
         state.items.forEach(function(i){
-          if (!known[i.id]) enqueue({ op: 'upsert', row: itemToRow(i) });
+          if (!known[i.id]) enqueueItem(i);
         });
         firstRun = false;
       }
@@ -806,7 +960,8 @@
     }
   }
   function pushItem(item){
-    enqueue({ op: 'upsert', row: itemToRow(item) });
+    syncExtras(item);
+    enqueueItem(item);
     flush();
   }
   function pushDelete(id){
@@ -814,7 +969,7 @@
     flush();
   }
   function pushMany(items){
-    items.forEach(function(i){ enqueue({ op: 'upsert', row: itemToRow(i) }); });
+    items.forEach(function(i){ syncExtras(i); enqueueItem(i); });
     flush();
   }
   function pushPeriod(start){
@@ -943,6 +1098,13 @@
         state.meta.n1 = p.names.wife === 'Жена' ? 'Пользователь 1' : (String(p.names.wife || '').slice(0, 24) || 'Пользователь 1');
         state.meta.n2 = p.names.me === 'Я' ? 'Пользователь 2' : (String(p.names.me || '').slice(0, 24) || 'Пользователь 2');
       }
+      state.items.forEach(function(i){
+        i.format = (i.format === 'full' || i.format === 'short') ? i.format : '';
+        i.ep = clampEp(i.ep);
+        i.eps = clampEp(i.eps);
+        if (!ICONS[i.type]) i.type = 'other';
+      });
+      state.items.forEach(syncExtras);
     } catch (e) { storageOK = false; }
   }
   function save(){
@@ -961,6 +1123,8 @@
       var id = pre + bare;
       if (id !== i.id) { i.id = id; changed = true; }
     });
+    extras = {};
+    state.items.forEach(syncExtras);
     if (changed) save();
   }
 
@@ -989,9 +1153,21 @@
     return node;
   }
 
+  var TYPE_ORDER = ['movie', 'series', 'anime', 'game', 'other'];
+
+  function periodItems(start){
+    return state.items.filter(function(i){ return i.week === start; });
+  }
   function itemsOf(start){
-    return state.items.filter(function(i){ return i.week === start; })
+    return periodItems(start)
+      .filter(function(i){ return filterType === 'all' || i.type === filterType; })
       .sort(function(a, b){
+        if (filterType === 'all') {
+          var ra = TYPE_ORDER.indexOf(a.type), rb = TYPE_ORDER.indexOf(b.type);
+          if (ra < 0) ra = 99;
+          if (rb < 0) rb = 99;
+          if (ra !== rb) return ra - rb;
+        }
         if (!!a.done !== !!b.done) return a.done ? 1 : -1;
         return (a.created || 0) - (b.created || 0);
       });
@@ -1008,8 +1184,30 @@
     return 'Период завершён';
   }
 
+  function epControl(item){
+    var total = clampEp(item.eps);
+    var num = el('span', { class: 'epnum', text: String(clampEp(item.ep)) });
+    var step = function(delta){
+      var v = clampEp(item.ep) + delta;
+      if (v < 0) v = 0;
+      if (total && v > total) v = total;
+      if (v > 9999) v = 9999;
+      item.ep = v;
+      num.textContent = String(v);
+      save(); pushItem(item);
+    };
+    return el('span', { class: 'epcount' },
+      el('span', { class: 'eplabel', text: 'Серия' }),
+      el('button', { class: 'epbtn', type: 'button', text: '\u2212', 'aria-label': 'Предыдущая серия', onclick: function(){ step(-1); } }),
+      num,
+      el('button', { class: 'epbtn', type: 'button', text: '+', 'aria-label': 'Следующая серия', onclick: function(){ step(1); } }),
+      total ? el('span', { class: 'eptotal', text: 'из ' + total }) : null
+    );
+  }
+
   function itemRow(item){
-    var type = TYPES.filter(function(t){ return t.id === item.type; })[0] || TYPES[3];
+    var type = typeInfo(item.type);
+    var serial = isSerialLike(item.type);
     var li = el('li', { class: 'item' + (item.done ? ' done' : '') });
 
     var check = el('button', {
@@ -1040,6 +1238,8 @@
       el('div', { class: 'ititle', text: item.title }),
       el('div', { class: 'imeta' },
         el('span', { class: 'tlabel', html: ICONS[type.id] + '<span>' + type.label + '</span>' }),
+        serial && item.format ? el('span', { class: 'fbadge', text: formatLabel(item.format) }) : null,
+        serial ? epControl(item) : null,
         item.done ? stars : null
       )
     );
@@ -1066,34 +1266,45 @@
     for (var i = 0; i < state.items.length; i++) if (state.items[i].id === id) { idx = i; break; }
     if (idx < 0) return;
     lastRemoved = state.items.splice(idx, 1)[0];
+    var hadExtra = hasExtras(lastRemoved);
     save(); render(); pushDelete(id);
+    if (hadExtra) { delete extras[id]; pushDelete(extraId(id)); }
     showToast('Удалено: ' + lastRemoved.title);
   }
 
   function render(){
     var start = viewStart;
     var owner = ownerOf(start);
+    var all = periodItems(start);
     var items = itemsOf(start);
-    var done = items.filter(function(i){ return i.done; }).length;
-    var pct = items.length ? Math.round(done / items.length * 100) : 0;
+    var done = all.filter(function(i){ return i.done; }).length;
+    var pct = all.length ? Math.round(done / all.length * 100) : 0;
 
     ui.owner.className = 'owner ' + owner;
     ui.owner.textContent = ownerPhrase(start);
     ui.dates.textContent = fmtRange(start);
     ui.hint.textContent = hintText(start);
     ui.navDates.textContent = fmtRange(start);
-    ui.count.textContent = items.length
-      ? done + ' из ' + items.length + ' ' + plural(items.length, ['пункт', 'пункта', 'пунктов']) + ' готово'
+    ui.count.textContent = all.length
+      ? done + ' из ' + all.length + ' ' + plural(all.length, ['пункт', 'пункта', 'пунктов']) + ' готово'
       : 'Пока ничего не выбрано';
-    ui.percent.textContent = items.length ? pct + '%' : '';
+    ui.percent.textContent = all.length ? pct + '%' : '';
     ui.bar.style.width = pct + '%';
     ui.barWrap.setAttribute('aria-valuenow', String(pct));
     ui.todayBtn.disabled = (start === currentStart());
 
+    renderTabs(all);
     ui.list.replaceChildren.apply(ui.list, items.map(itemRow));
     ui.empty.hidden = items.length > 0;
+    if (filterType !== 'all') {
+      ui.emptyText.textContent = 'В этой теме пока ничего нет.';
+      ui.emptyHint.textContent = 'Выберите «Все» или добавьте запись такого типа.';
+    } else {
+      ui.emptyText.textContent = 'На этот период ещё ничего не выбрано.';
+      ui.emptyHint.textContent = 'Напиши название выше — фильм, сериал, аниме, игра или что-то ещё.';
+    }
 
-    var undone = items.length - done;
+    var undone = all.length - done;
     ui.carry.hidden = undone === 0;
     if (undone > 0) {
       ui.carry.textContent = 'Перенести ' + undone + ' ' + plural(undone, ['пункт', 'пункта', 'пунктов']) + ' на следующий период';
@@ -1106,6 +1317,20 @@
     if (document.activeElement !== ui.nameWife) ui.nameWife.value = state.meta.n1;
     if (document.activeElement !== ui.nameMe) ui.nameMe.value = state.meta.n2;
     syncPeriodPanel();
+  }
+
+  function renderTabs(items){
+    var counts = { all: items.length };
+    items.forEach(function(i){ counts[i.type] = (counts[i.type] || 0) + 1; });
+    ui.tabs.replaceChildren.apply(ui.tabs, TABS.map(function(t){
+      return el('button', {
+        class: 'tab', type: 'button', 'aria-pressed': String(filterType === t.id),
+        onclick: function(){ filterType = t.id; render(); }
+      },
+        el('span', { text: t.label }),
+        el('span', { class: 'n', text: String(counts[t.id] || 0) })
+      );
+    }));
   }
 
   function renderWho(){
@@ -1162,10 +1387,13 @@
       var owner = ownerOf(start);
 
       var rows = items.map(function(i){
-        var type = TYPES.filter(function(t){ return t.id === i.type; })[0] || TYPES[3];
+        var type = typeInfo(i.type);
+        var epText = isSerialLike(i.type) && Number(i.ep) > 0
+          ? ' · сер. ' + i.ep + (Number(i.eps) > 0 ? '/' + i.eps : '')
+          : '';
         return el('li', { class: 'aitem' + (i.done ? ' done' : '') },
           el('span', { html: ICONS[type.id] }),
-          el('span', { class: 'atext', text: i.title }),
+          el('span', { class: 'atext', text: i.title + epText }),
           i.rating ? el('span', { class: 'astar', text: '\u2605'.repeat(i.rating) }) : null
         );
       });
@@ -1192,14 +1420,29 @@
           Array.prototype.forEach.call(ui.chips.children, function(b){
             b.setAttribute('aria-pressed', String(b.dataset.type === selectedType));
           });
+          syncSeriesBox();
         }
       });
     }));
+    Array.prototype.forEach.call(ui.formatChips.children, function(b){
+      b.addEventListener('click', function(){
+        addFormat = b.dataset.format === 'short' ? 'short' : 'full';
+        syncSeriesBox();
+      });
+    });
     Array.prototype.forEach.call(ui.dayChips.children, function(b){
       b.addEventListener('click', function(){
         ui.periodDays.value = b.dataset.days;
         syncDayChips();
       });
+    });
+    syncSeriesBox();
+  }
+
+  function syncSeriesBox(){
+    ui.seriesBox.hidden = !isSerialLike(selectedType);
+    Array.prototype.forEach.call(ui.formatChips.children, function(b){
+      b.setAttribute('aria-pressed', String(b.dataset.format === addFormat));
     });
   }
 
@@ -1214,9 +1457,19 @@
     var value = String(title || '').trim();
     if (!value) { ui.title.focus(); return; }
     ensurePeriod(viewStart);
-    var item = { id: listPrefix() + uid(), week: viewStart, title: value, type: selectedType, done: false, rating: 0, created: Date.now() };
+    var item = {
+      id: listPrefix() + uid(), week: viewStart, title: value, type: selectedType,
+      done: false, rating: 0, created: Date.now(), format: '', ep: 0, eps: 0
+    };
+    if (isSerialLike(selectedType)) {
+      item.format = addFormat === 'short' ? 'short' : 'full';
+      item.ep = clampEp(ui.epNow.value);
+      item.eps = clampEp(ui.epTotal.value);
+    }
     state.items.push(item);
+    syncExtras(item);
     ui.title.value = '';
+    if (isSerialLike(selectedType)) { ui.epNow.value = '0'; ui.epTotal.value = '0'; }
     save(); render(); pushPeriod(viewStart); pushItem(item);
     ui.title.focus();
   }
@@ -1327,10 +1580,14 @@
         id: id, week: i.week, title: i.title.slice(0, 120),
         type: ICONS[i.type] ? i.type : 'other',
         done: !!i.done, rating: Number(i.rating) || 0,
-        created: Number(i.created) || Date.now()
+        created: Number(i.created) || Date.now(),
+        format: (i.format === 'full' || i.format === 'short') ? i.format : '',
+        ep: clampEp(i.ep),
+        eps: clampEp(i.eps)
       });
       added++;
     });
+    state.items.forEach(syncExtras);
     return added;
   }
 
@@ -1579,6 +1836,7 @@
     saveListCode();
     state.items = [];
     state.periods = {};
+    extras = {};
     state.meta = defaultMeta();
     myUserId = '';
     lastRemoved = null;
@@ -1602,21 +1860,25 @@
   function rekeyList(code){
     var oldPre = listPrefix();
     var oldItemIds = state.items.map(function(i){ return i.id; });
+    var oldExtraIds = state.items.filter(hasExtras).map(function(i){ return extraId(i.id); });
     var oldPeriodIds = Object.keys(state.periods).map(function(s){ return periodId(s); });
     var oldMetaId = metaId();
     var pre = code + '-';
     state.items.forEach(function(i){ i.id = pre + String(i.id).slice(oldPre.length); });
     listCode = code;
     saveListCode();
+    extras = {};
+    state.items.forEach(syncExtras);
     save(); render();
     ui.listCode.value = listCode;
-    state.items.forEach(function(i){ enqueue({ op: 'upsert', row: itemToRow(i) }); });
+    pushMany(state.items);
     Object.keys(state.periods).forEach(function(s){
       var p = state.periods[s];
       enqueue({ op: 'upsert', row: { id: periodId(s), week: s, title: periodTitle(p), type: 'other', done: false, rating: 0, created: 0 } });
     });
     enqueue({ op: 'upsert', row: metaRow() });
     oldItemIds.forEach(function(id){ enqueue({ op: 'delete', id: id }); });
+    oldExtraIds.forEach(function(id){ enqueue({ op: 'delete', id: id }); });
     oldPeriodIds.forEach(function(id){ enqueue({ op: 'delete', id: id }); });
     enqueue({ op: 'delete', id: oldMetaId });
     flush();
