@@ -280,6 +280,79 @@
   .sdot.ok{background:#83bbaa;box-shadow:0 0 9px rgba(131,187,170,.65)}
   .sdot.busy{background:#e3a857;box-shadow:0 0 9px rgba(227,168,87,.55)}
   .sdot.err{background:#d98a7a;box-shadow:0 0 9px rgba(217,138,122,.5)}
+
+  .addtools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .sitesbtn{display:inline-flex;align-items:center;gap:8px;background:#1a1512;border:1px solid var(--line2);color:var(--muted);border-radius:999px;padding:7px 13px;font:inherit;font-size:12.8px;cursor:pointer;transition:color .15s,border-color .15s,background .15s}
+  .sitesbtn svg{width:15px;height:15px;flex:0 0 auto}
+  .sitesbtn:hover{color:var(--text);border-color:rgba(227,168,87,.55);background:#221c18}
+  .addnote{font-size:12px;color:var(--dim)}
+
+  .linkwrap{display:inline-flex;align-items:center;gap:1px;max-width:100%;min-width:0}
+  .ilink{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12px;line-height:1.4;color:#cbbdb2;text-decoration:none;border:1px solid var(--line2);border-radius:999px;padding:2px 9px 2px 7px;background:#1a1512;max-width:230px;transition:color .15s,border-color .15s}
+  .ilink > span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ilink svg{width:13px;height:13px;flex:0 0 auto;opacity:.85}
+  .ilink:hover{color:var(--amber);border-color:rgba(227,168,87,.55)}
+  button.ilink{cursor:pointer;color:var(--dim);border-style:dashed}
+  button.ilink:hover{color:var(--amber)}
+  .ilinkedit{background:none;border:0;color:#6a5d54;padding:2px 4px;border-radius:7px;cursor:pointer;display:grid;place-items:center;line-height:1}
+  .ilinkedit svg{width:13px;height:13px;display:block}
+  .ilinkedit:hover{color:var(--amber);background:rgba(227,168,87,.1)}
+  a.atext{text-decoration:none;color:inherit}
+  a.atext:hover{color:var(--amber);text-decoration:underline;text-decoration-color:rgba(227,168,87,.5)}
+  .alinkmark{width:11px;height:11px;opacity:.55;flex:0 0 auto}
+
+  .modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px}
+  .modalback{position:absolute;inset:0;background:rgba(8,6,5,.7);backdrop-filter:blur(4px)}
+  .modalsheet{position:relative;width:min(600px,100%);max-height:min(88vh,780px);overflow:auto;background:linear-gradient(180deg,#2a231e 0%,#1b1714 100%);border:1px solid var(--line2);border-radius:18px;padding:20px;box-shadow:0 40px 90px -30px #000, inset 0 1px 0 rgba(255,255,255,.04);overscroll-behavior:contain}
+  .modalhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .modalhead h2{font-family:Georgia,serif;font-size:21px;font-weight:400;line-height:1.2}
+  .modalx{background:none;border:0;color:var(--muted);font-size:24px;line-height:1;padding:0 7px 3px;cursor:pointer;border-radius:8px}
+  .modalx:hover{color:var(--text);background:#2a2320}
+  .modaldesc{color:var(--muted);font-size:13px;margin:7px 0 0}
+  .modalsearch{margin:14px 0 12px}
+  .modalsearch input{padding:11px 13px;font-size:14.5px}
+  .sitegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
+  .site-cell{position:relative;min-width:0}
+  .site-tile{display:flex;align-items:center;gap:10px;background:#1a1512;border:1px solid var(--line);border-radius:12px;padding:9px 11px;text-decoration:none;color:inherit;transition:border-color .15s,background .15s}
+  .site-tile:hover{border-color:rgba(227,168,87,.55);background:#221c18}
+  .site-mark{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:13px;font-weight:600;color:#1b1408;background:linear-gradient(160deg,#f0c088,#d99a4d);flex:0 0 auto;font-family:Georgia,serif;text-transform:uppercase}
+  .site-body{min-width:0;flex:1 1 auto}
+  .site-name{display:block;font-size:13px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .site-tag{display:block;font-size:10.5px;color:var(--dim);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .site-del{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#2a2320;border:1px solid var(--line2);color:var(--muted);font-size:13px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0 0 2px}
+  .site-del:hover{color:var(--wife);border-color:var(--wife)}
+  .siteadd{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+  .siteadd summary{cursor:pointer;list-style:none;font-size:12.5px;color:var(--muted)}
+  .siteadd summary::-webkit-details-marker{display:none}
+  .siteadd summary::before{content:"＋ ";color:var(--dim)}
+  .siteadd summary:hover{color:var(--text)}
+  .siteaddrow{display:grid;grid-template-columns:1fr 1.5fr auto;gap:8px;margin-top:10px}
+  .siteaddrow input{padding:9px 11px;font-size:13.5px}
+  .sitenote{font-size:12px;color:var(--dim);margin:14px 0 0;line-height:1.45}
+  .sitenote code{font-size:11.5px;color:var(--muted);background:#221c18;border:1px solid var(--line);border-radius:5px;padding:1px 4px}
+
+  .linkitem{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;background:#1a1512;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:#dccfc1}
+  .linkitem .ltype{font-size:11px;color:var(--dim);margin-left:auto;white-space:nowrap}
+  .linkfield{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
+  .linkfield input{padding:10px 12px;font-size:14px}
+  .linkerror{color:#e0a090;font-size:12.5px;margin:7px 0 0}
+  .linkquick{margin-top:16px}
+  .linkquick h3{font-family:inherit;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600;margin-bottom:8px}
+  .modalchips{display:flex;flex-wrap:wrap;gap:6px}
+  .modalchips .chip{font-size:12px;padding:5px 10px;text-decoration:none}
+  .modalactions{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+  @media (max-width:620px){
+    .addnote{display:none}
+    .modal{padding:10px}
+    .modalsheet{padding:16px;border-radius:16px;max-height:92vh}
+    .sitegrid{grid-template-columns:1fr 1fr}
+    .siteaddrow{grid-template-columns:1fr}
+    .linkfield{grid-template-columns:1fr}
+    .linkfield .btn{padding:11px 16px}
+    .linkwrap{max-width:100%}
+    .ilink{max-width:170px}
+  }
 </style>
 </head>
 <body>
@@ -390,6 +463,13 @@
           <input type="text" id="title" placeholder="Кино, сериал, аниме или игра" aria-label="Что посмотреть или во что поиграть" maxlength="120">
           <button class="btn" type="submit">Добавить</button>
         </div>
+        <div class="addtools">
+          <button class="sitesbtn" type="button" id="sitesBtn" title="Сайты с фильмами, сериалами, аниме и играми">
+            <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5S14.4 18.2 12 20.5c-2.4-2.3-3.6-5.2-3.6-8.5S9.6 5.8 12 3.5z"/></svg></span>
+            <span>Сайты и ссылки</span>
+          </button>
+          <span class="addnote">Выбрать можно на сайте, ссылку — добавить к пункту</span>
+        </div>
         <div class="chips" id="chips" role="group" aria-label="Тип"></div>
         <div class="seriesbox" id="seriesBox" hidden>
           <div class="seriesrow">
@@ -482,6 +562,58 @@
   <button type="button" id="toastUndo">Вернуть</button>
 </div>
 
+<div class="modal" id="sitesModal" hidden>
+  <div class="modalback" data-close></div>
+  <div class="modalsheet" role="dialog" aria-modal="true" aria-labelledby="sitesTitle">
+    <div class="modalhead">
+      <h2 id="sitesTitle">Сайты: где искать</h2>
+      <button class="modalx" type="button" data-close aria-label="Закрыть">×</button>
+    </div>
+    <p class="modaldesc">Введите название — сайт откроется сразу с результатами поиска. Потом скопируйте адрес страницы и вставьте его в пункт списка.</p>
+    <div class="modalsearch">
+      <input type="text" id="siteQuery" placeholder="Название фильма, сериала или игры" autocomplete="off" maxlength="120" aria-label="Что искать на сайтах">
+    </div>
+    <div class="sitegrid" id="siteGrid"></div>
+    <details class="siteadd" id="siteAdd">
+      <summary>Добавить свой сайт</summary>
+      <div class="siteaddrow">
+        <input type="text" id="siteName" placeholder="Название" maxlength="30" autocomplete="off" aria-label="Название сайта">
+        <input type="text" id="siteUrl" placeholder="https://… (можно с {q} в адресе поиска)" maxlength="300" autocomplete="off" aria-label="Адрес сайта">
+        <button class="btn" type="button" id="siteAddBtn">Добавить</button>
+      </div>
+      <p class="sitenote">Если в адресе поиска сайта есть название, поставьте вместо него <code>{q}</code> — тогда сайт будет открывать результаты поиска.</p>
+    </details>
+    <p class="sitenote">Ссылки открываются в новой вкладке. Свои сайты хранятся на этом устройстве.</p>
+  </div>
+</div>
+
+<div class="modal" id="linkModal" hidden>
+  <div class="modalback" data-close></div>
+  <div class="modalsheet" role="dialog" aria-modal="true" aria-labelledby="linkTitle">
+    <div class="modalhead">
+      <h2 id="linkTitle">Ссылка</h2>
+      <button class="modalx" type="button" data-close aria-label="Закрыть">×</button>
+    </div>
+    <div class="linkitem">
+      <span id="linkName">—</span>
+      <span class="ltype" id="linkType"></span>
+    </div>
+    <div class="linkfield">
+      <input type="text" id="linkInput" placeholder="https://www.kinopoisk.ru/…" autocomplete="off" spellcheck="false" maxlength="500" aria-label="Адрес ссылки">
+      <button class="btn" type="button" id="linkSave">Сохранить</button>
+    </div>
+    <p class="linkerror" id="linkError" hidden>Нужен адрес вида https://…</p>
+    <div class="linkquick">
+      <h3>Найти на сайте</h3>
+      <div class="modalchips" id="linkSites"></div>
+    </div>
+    <div class="modalactions">
+      <button class="ghost" type="button" id="linkRemove">Удалить ссылку</button>
+      <button class="ghost" type="button" data-close>Закрыть</button>
+    </div>
+  </div>
+</div>
+
 <noscript><div class="wrap" style="padding:20px">Для работы списка нужен JavaScript.</div></noscript>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -523,6 +655,26 @@
     { id: 'full', label: 'Полнометражный' },
     { id: 'short', label: 'Короткометражный' }
   ];
+  var SITES = [
+    { id: 'kinopoisk', name: 'Кинопоиск', tag: 'кино', mark: 'К', url: 'https://www.kinopoisk.ru/', search: 'https://www.kinopoisk.ru/index.php?kp_query={q}' },
+    { id: 'imdb', name: 'IMDb', tag: 'кино', mark: 'I', url: 'https://www.imdb.com/', search: 'https://www.imdb.com/find/?q={q}' },
+    { id: 'letterboxd', name: 'Letterboxd', tag: 'кино', mark: 'L', url: 'https://letterboxd.com/', search: 'https://letterboxd.com/search/{q}/' },
+    { id: 'okko', name: 'Okko', tag: 'онлайн-кино', mark: 'O', url: 'https://okko.tv/', search: '' },
+    { id: 'wink', name: 'Wink', tag: 'онлайн-кино', mark: 'W', url: 'https://wink.ru/', search: 'https://wink.ru/search?query={q}' },
+    { id: 'ivi', name: 'Иви', tag: 'онлайн-кино', mark: 'И', url: 'https://www.ivi.ru/', search: 'https://www.ivi.ru/search/?q={q}' },
+    { id: 'kion', name: 'Kion', tag: 'онлайн-кино', mark: 'K', url: 'https://kion.ru/', search: '' },
+    { id: 'premier', name: 'Premier', tag: 'онлайн-кино', mark: 'P', url: 'https://premier.one/', search: '' },
+    { id: 'shikimori', name: 'Shikimori', tag: 'аниме', mark: 'S', url: 'https://shikimori.one/', search: 'https://shikimori.one/animes?search={q}' },
+    { id: 'mal', name: 'MyAnimeList', tag: 'аниме', mark: 'M', url: 'https://myanimelist.net/', search: 'https://myanimelist.net/anime.php?q={q}' },
+    { id: 'anilist', name: 'AniList', tag: 'аниме', mark: 'A', url: 'https://anilist.co/', search: 'https://anilist.co/search/anime?search={q}' },
+    { id: 'steam', name: 'Steam', tag: 'игры', mark: 'S', url: 'https://store.steampowered.com/', search: 'https://store.steampowered.com/search/?term={q}' },
+    { id: 'gog', name: 'GOG', tag: 'игры', mark: 'G', url: 'https://www.gog.com/', search: 'https://www.gog.com/en/games?query={q}' },
+    { id: 'epic', name: 'Epic Games', tag: 'игры', mark: 'E', url: 'https://store.epicgames.com/ru/', search: 'https://store.epicgames.com/ru/browse?q={q}' },
+    { id: 'youtube', name: 'YouTube', tag: 'видео', mark: 'Y', url: 'https://www.youtube.com/', search: 'https://www.youtube.com/results?search_query={q}' },
+    { id: 'rutube', name: 'RUTUBE', tag: 'видео', mark: 'R', url: 'https://rutube.ru/', search: 'https://rutube.ru/search/?query={q}' }
+  ];
+  var QUICK_SITE_IDS = ['kinopoisk', 'imdb', 'okko', 'wink', 'ivi', 'shikimori', 'steam', 'youtube'];
+  var LS_SITES = 'interest-week.sites.v1';
   function typeInfo(id){
     for (var i = 0; i < TYPES.length; i++) if (TYPES[i].id === id) return TYPES[i];
     return TYPES[TYPES.length - 1];
@@ -536,6 +688,8 @@
   var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 7"/></svg>';
   var ACCOUNT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8.2" r="3.4"/><path d="M4.8 20c.7-3.7 3.6-5.6 7.2-5.6s6.5 1.9 7.2 5.6"/></svg>';
   var STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.4 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.8l6-.8z"/></svg>';
+  var LINK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M10.2 13.8a4 4 0 0 0 5.6 0l2.7-2.7a4 4 0 1 0-5.6-5.6l-1.2 1.2"/><path d="M13.8 10.2a4 4 0 0 0-5.6 0l-2.7 2.7a4 4 0 1 0 5.6 5.6l1.2-1.2"/></svg>';
+  var PENCIL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L20 8l-4-4L4 16z"/><path d="M14.5 5.5l4 4"/></svg>';
 
   function $(s){ return document.querySelector(s); }
   var ui = {
@@ -560,7 +714,12 @@
     listCode: $('#listCode'), joinList: $('#joinList'), rekeyList: $('#rekeyList'), newList: $('#newList'),
     banner: $('#banner'), bannerText: $('#bannerText'), bannerImport: $('#bannerImport'), bannerClose: $('#bannerClose'),
     storageNote: $('#storageNote'), toast: $('#toast'), toastText: $('#toastText'), toastUndo: $('#toastUndo'),
-    syncDot: $('#syncDot'), syncStatus: $('#syncStatus')
+    syncDot: $('#syncDot'), syncStatus: $('#syncStatus'),
+    sitesBtn: $('#sitesBtn'), sitesModal: $('#sitesModal'), siteQuery: $('#siteQuery'), siteGrid: $('#siteGrid'),
+    siteAdd: $('#siteAdd'), siteName: $('#siteName'), siteUrl: $('#siteUrl'), siteAddBtn: $('#siteAddBtn'),
+    linkModal: $('#linkModal'), linkTitle: $('#linkTitle'), linkName: $('#linkName'), linkType: $('#linkType'),
+    linkInput: $('#linkInput'), linkSave: $('#linkSave'), linkRemove: $('#linkRemove'),
+    linkError: $('#linkError'), linkSites: $('#linkSites')
   };
 
   var storageOK = true;
@@ -655,6 +814,24 @@
     if (!isFinite(n) || n < 0) return 0;
     return Math.min(n, 9999);
   }
+  function normUrl(raw){
+    var v = String(raw === undefined || raw === null ? '' : raw).trim();
+    if (!v) return '';
+    if (/^\/\//.test(v)) v = 'https:' + v;
+    else if (!/^[a-z][a-z0-9+.-]*:/i.test(v)) {
+      if (/^[a-z0-9-]+(\.[a-z0-9-]+)+([/?#]|$)/i.test(v)) v = 'https://' + v;
+      else return '';
+    }
+    try {
+      var u = new URL(v);
+      if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+      if (!u.hostname) return '';
+      return u.href.slice(0, 500);
+    } catch (e) { return ''; }
+  }
+  function domainOf(url){
+    try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return 'ссылка'; }
+  }
   function normExtras(o){
     o = o || {};
     return {
@@ -662,7 +839,8 @@
       f: (o.f === 'full' || o.f === 'short') ? o.f : '',
       e: clampEp(o.e),
       t: clampEp(o.t),
-      o: (o.o === 'wife' || o.o === 'me') ? o.o : ''
+      o: (o.o === 'wife' || o.o === 'me') ? o.o : '',
+      u: normUrl(o.u)
     };
   }
   function parseExtra(text){
@@ -681,19 +859,20 @@
     it.ep = x.e;
     it.eps = x.t;
     it.owner = x.o || '';
+    it.url = x.u || '';
     return it;
   }
   function syncExtras(i){
     if (!i) return;
     if (hasExtras(i)) {
-      extras[i.id] = normExtras({ k: i.type === 'anime' ? 'anime' : '', f: i.format, e: i.ep, t: i.eps, o: i.owner });
+      extras[i.id] = normExtras({ k: i.type === 'anime' ? 'anime' : '', f: i.format, e: i.ep, t: i.eps, o: i.owner, u: i.url });
     } else {
       delete extras[i.id];
     }
   }
   function hasExtras(i){
     if (!i) return false;
-    return i.type === 'anime' || i.format === 'full' || i.format === 'short' || Number(i.ep) > 0 || Number(i.eps) > 0 || i.owner === 'wife' || i.owner === 'me';
+    return i.type === 'anime' || i.format === 'full' || i.format === 'short' || Number(i.ep) > 0 || Number(i.eps) > 0 || i.owner === 'wife' || i.owner === 'me' || !!i.url;
   }
 
   function rowToItem(r){
@@ -708,7 +887,8 @@
       format: '',
       ep: 0,
       eps: 0,
-      owner: ''
+      owner: '',
+      url: ''
     });
   }
   function itemToRow(i){
@@ -723,10 +903,10 @@
     };
   }
   function extraRowFor(i){
-    var x = extras[i.id] || normExtras({ k: i.type === 'anime' ? 'anime' : '', f: i.format, e: i.ep, t: i.eps, o: i.owner });
+    var x = extras[i.id] || normExtras({ k: i.type === 'anime' ? 'anime' : '', f: i.format, e: i.ep, t: i.eps, o: i.owner, u: i.url });
     return {
       id: extraId(i.id), week: i.week,
-      title: JSON.stringify({ k: x.k, f: x.f, e: x.e, t: x.t, o: x.o }),
+      title: JSON.stringify({ k: x.k, f: x.f, e: x.e, t: x.t, o: x.o, u: x.u }),
       type: 'other', done: false, rating: 0, created: 0
     };
   }
@@ -780,6 +960,7 @@
           target.ep = 0;
           target.eps = 0;
           target.owner = '';
+          target.url = '';
           if (target.type === 'anime') target.type = 'series';
         }
       } else {
@@ -1154,6 +1335,7 @@
         i.ep = clampEp(i.ep);
         i.eps = clampEp(i.eps);
         if (i.owner !== 'wife' && i.owner !== 'me') i.owner = '';
+        i.url = normUrl(i.url);
         if (!ICONS[i.type]) i.type = 'other';
       });
       state.items.forEach(syncExtras);
@@ -1300,6 +1482,27 @@
     }, el('i', { class: 'odot' }), ownerLabel(key));
   }
 
+  function linkBlock(item){
+    if (!item.url) {
+      return el('button', {
+        class: 'ilink', type: 'button',
+        title: 'Добавить ссылку на страницу фильма, сериала или игры',
+        onclick: function(e){ e.preventDefault(); e.stopPropagation(); openLinkModal(item.id); }
+      }, el('span', { html: LINK_SVG }), el('span', { text: 'ссылка' }));
+    }
+    return el('span', { class: 'linkwrap' },
+      el('a', {
+        class: 'ilink', href: item.url, target: '_blank', rel: 'noopener noreferrer',
+        title: item.url
+      }, el('span', { html: LINK_SVG }), el('span', { text: domainOf(item.url) })),
+      el('button', {
+        class: 'ilinkedit', type: 'button', title: 'Изменить ссылку', 'aria-label': 'Изменить ссылку',
+        html: PENCIL_SVG,
+        onclick: function(e){ e.preventDefault(); e.stopPropagation(); openLinkModal(item.id); }
+      })
+    );
+  }
+
   function itemRow(item){
     var type = typeInfo(item.type);
     var serial = isSerialLike(item.type);
@@ -1334,6 +1537,7 @@
       el('div', { class: 'imeta' },
         el('span', { class: 'tlabel', html: ICONS[type.id] + '<span>' + type.label + '</span>' }),
         ownerBadge(item),
+        linkBlock(item),
         serial && item.format ? el('span', { class: 'fbadge', text: formatLabel(item.format) }) : null,
         serial ? epControl(item) : null,
         item.done ? stars : null
@@ -1354,7 +1558,7 @@
   var rowOrder = [];
 
   function rowSig(i){
-    return [i.title, i.type, i.done ? 1 : 0, i.rating || 0, i.format || '', clampEp(i.ep), clampEp(i.eps), itemOwner(i)].join('|');
+    return [i.title, i.type, i.done ? 1 : 0, i.rating || 0, i.format || '', clampEp(i.ep), clampEp(i.eps), itemOwner(i), i.url || ''].join('|');
   }
   function sameOrder(a, b){
     if (a.length !== b.length) return false;
@@ -1422,6 +1626,164 @@
       state.items.push(removed);
       save(); render(); pushItem(removed);
     });
+  }
+
+  var customSites = (function(){
+    try {
+      var arr = JSON.parse(localStorage.getItem(LS_SITES) || '[]');
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function(s){
+        return s && typeof s.name === 'string' && typeof s.url === 'string';
+      }).slice(0, 30).map(function(s){
+        return { id: String(s.id || uid()), name: s.name.slice(0, 30), url: s.url.slice(0, 300) };
+      });
+    } catch (e) { return []; }
+  })();
+  function saveSites(){
+    try { localStorage.setItem(LS_SITES, JSON.stringify(customSites)); } catch (e) { /* только в памяти */ }
+  }
+  function siteHref(site, q){
+    var query = String(q || '').trim();
+    if (query && site.search) return site.search.replace('{q}', encodeURIComponent(query));
+    return site.url;
+  }
+  function allSites(){
+    return SITES.concat(customSites.map(function(s){
+      return {
+        id: 'c' + s.id, name: s.name, tag: 'свой', mark: (s.name.charAt(0) || '?').toUpperCase(),
+        url: s.url, search: s.url.indexOf('{q}') >= 0 ? s.url : '', custom: true, cid: s.id
+      };
+    }));
+  }
+  function renderSiteGrid(){
+    var q = ui.siteQuery.value;
+    var cells = allSites().map(function(site){
+      var tile = el('a', {
+        class: 'site-tile', href: siteHref(site, q), target: '_blank', rel: 'noopener noreferrer',
+        title: siteHref(site, q)
+      },
+        el('span', { class: 'site-mark', 'aria-hidden': 'true', text: site.mark }),
+        el('span', { class: 'site-body' },
+          el('span', { class: 'site-name', text: site.name }),
+          el('span', { class: 'site-tag', text: site.tag })
+        )
+      );
+      if (!site.custom) return tile;
+      return el('div', { class: 'site-cell' }, tile,
+        el('button', {
+          class: 'site-del', type: 'button', title: 'Убрать сайт', 'aria-label': 'Убрать сайт ' + site.name,
+          text: '\u00D7',
+          onclick: function(e){ e.preventDefault(); removeSite(site.cid); }
+        })
+      );
+    });
+    ui.siteGrid.replaceChildren.apply(ui.siteGrid, cells);
+  }
+  function removeSite(cid){
+    var idx = -1;
+    for (var i = 0; i < customSites.length; i++) if (customSites[i].id === cid) { idx = i; break; }
+    if (idx < 0) return;
+    var gone = customSites.splice(idx, 1)[0];
+    saveSites(); renderSiteGrid();
+    showToast('Сайт убран: ' + gone.name, 'Вернуть', function(){
+      customSites.push(gone); saveSites(); renderSiteGrid();
+    });
+  }
+  function addSite(){
+    var name = String(ui.siteName.value || '').trim().slice(0, 30);
+    var raw = String(ui.siteUrl.value || '').trim();
+    if (!name) { ui.siteName.focus(); return; }
+    if (!raw) { ui.siteUrl.focus(); return; }
+    var template = '';
+    if (raw.indexOf('{q}') >= 0) {
+      if (!normUrl(raw.replace(/\{q\}/g, 'test'))) { showToast('Проверьте адрес сайта'); ui.siteUrl.focus(); return; }
+      template = raw.indexOf('://') >= 0 ? raw : 'https://' + raw;
+    } else {
+      template = normUrl(raw);
+      if (!template) { showToast('Нужен адрес вида https://…'); ui.siteUrl.focus(); return; }
+    }
+    customSites.push({ id: uid(), name: name, url: template.slice(0, 300) });
+    saveSites();
+    ui.siteName.value = '';
+    ui.siteUrl.value = '';
+    ui.siteAdd.open = false;
+    renderSiteGrid();
+    showToast('Сайт добавлен: ' + name);
+  }
+
+  function openModal(node){
+    node.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal(node){
+    if (!node || node.hidden) return;
+    node.hidden = true;
+    if (ui.sitesModal.hidden && ui.linkModal.hidden) document.body.style.overflow = '';
+  }
+
+  var linkTargetId = '';
+  function openLinkModal(id){
+    var it = findItem(id);
+    if (!it) return;
+    linkTargetId = id;
+    ui.linkTitle.textContent = it.url ? 'Ссылка' : 'Добавить ссылку';
+    ui.linkName.textContent = it.title;
+    ui.linkType.textContent = typeInfo(it.type).label;
+    ui.linkInput.value = it.url || '';
+    ui.linkRemove.hidden = !it.url;
+    ui.linkError.hidden = true;
+    renderLinkSites(it);
+    openModal(ui.linkModal);
+    setTimeout(function(){
+      ui.linkInput.focus();
+      ui.linkInput.select();
+    }, 40);
+  }
+  function renderLinkSites(it){
+    var chips = [];
+    QUICK_SITE_IDS.forEach(function(id){
+      var site = null;
+      SITES.forEach(function(s){ if (s.id === id) site = s; });
+      if (!site) return;
+      chips.push(el('a', {
+        class: 'chip', href: siteHref(site, it.title), target: '_blank', rel: 'noopener noreferrer',
+        title: 'Найти «' + it.title + '» на ' + site.name
+      }, el('span', { text: site.name })));
+    });
+    ui.linkSites.replaceChildren.apply(ui.linkSites, chips);
+  }
+  function clearItemLink(it, silent){
+    var old = it.url;
+    it.url = '';
+    save(); render(); pushItem(it);
+    closeModal(ui.linkModal);
+    if (silent) return;
+    showToast('Ссылка удалена', 'Вернуть', function(){
+      it.url = old;
+      save(); render(); pushItem(it);
+    });
+  }
+  function saveLink(){
+    var it = findItem(linkTargetId);
+    if (!it) { closeModal(ui.linkModal); return; }
+    if (!String(ui.linkInput.value || '').trim()) { clearItemLink(it, true); return; }
+    var url = normUrl(ui.linkInput.value);
+    if (!url) {
+      ui.linkError.hidden = false;
+      ui.linkInput.focus();
+      return;
+    }
+    ui.linkError.hidden = true;
+    it.url = url;
+    save(); render(); pushItem(it);
+    closeModal(ui.linkModal);
+    showToast('Ссылка сохранена');
+  }
+  function removeLink(){
+    var it = findItem(linkTargetId);
+    if (!it) { closeModal(ui.linkModal); return; }
+    if (!it.url) { closeModal(ui.linkModal); return; }
+    clearItemLink(it, false);
   }
 
   function render(){
@@ -1588,9 +1950,13 @@
           : '';
         var ownKey = itemOwner(i);
         var whoPrefix = ownKey === owner ? '' : nameOf(ownKey) + ' · ';
+        var label = whoPrefix + i.title + epText;
+        var textNode = i.url
+          ? el('a', { class: 'atext', href: i.url, target: '_blank', rel: 'noopener noreferrer', title: i.url }, label)
+          : el('span', { class: 'atext', text: label });
         return el('li', { class: 'aitem' + (i.done ? ' done' : '') },
           el('span', { html: ICONS[type.id] }),
-          el('span', { class: 'atext', text: whoPrefix + i.title + epText }),
+          textNode,
           i.rating ? el('span', { class: 'astar', text: '\u2605'.repeat(i.rating) }) : null
         );
       });
@@ -1656,7 +2022,7 @@
     ensurePeriod(viewStart);
     var item = {
       id: listPrefix() + uid(), week: viewStart, title: value, type: selectedType,
-      done: false, rating: 0, created: Date.now(), format: '', ep: 0, eps: 0, owner: ''
+      done: false, rating: 0, created: Date.now(), format: '', ep: 0, eps: 0, owner: '', url: ''
     };
     if (isSerialLike(selectedType)) {
       item.format = addFormat === 'short' ? 'short' : 'full';
@@ -1802,7 +2168,8 @@
         format: (i.format === 'full' || i.format === 'short') ? i.format : '',
         ep: clampEp(i.ep),
         eps: clampEp(i.eps),
-        owner: (i.owner === 'wife' || i.owner === 'me') ? i.owner : ''
+        owner: (i.owner === 'wife' || i.owner === 'me') ? i.owner : '',
+        url: normUrl(i.url)
       });
       added++;
     });
@@ -1862,6 +2229,30 @@
 
   ui.share.addEventListener('click', function(){
     copyText(inviteUrl(), 'Ссылка-приглашение скопирована');
+  });
+
+  ui.sitesBtn.addEventListener('click', function(){
+    ui.siteQuery.value = '';
+    renderSiteGrid();
+    openModal(ui.sitesModal);
+    setTimeout(function(){ ui.siteQuery.focus(); }, 40);
+  });
+  ui.siteQuery.addEventListener('input', renderSiteGrid);
+  ui.siteAddBtn.addEventListener('click', addSite);
+  ui.siteName.addEventListener('keydown', function(e){
+    if (e.key === 'Enter') { e.preventDefault(); addSite(); }
+  });
+  ui.siteUrl.addEventListener('keydown', function(e){
+    if (e.key === 'Enter') { e.preventDefault(); addSite(); }
+  });
+  ui.linkSave.addEventListener('click', saveLink);
+  ui.linkRemove.addEventListener('click', removeLink);
+  ui.linkInput.addEventListener('keydown', function(e){
+    if (e.key === 'Enter') { e.preventDefault(); saveLink(); }
+  });
+  ui.linkInput.addEventListener('input', function(){ ui.linkError.hidden = true; });
+  Array.prototype.forEach.call(document.querySelectorAll('#sitesModal [data-close], #linkModal [data-close]'), function(b){
+    b.addEventListener('click', function(){ closeModal(b.closest('.modal')); });
   });
 
   ui.nameWife.addEventListener('change', function(){
@@ -2047,7 +2438,10 @@
     toggleAccount(false);
   });
   document.addEventListener('keydown', function(e){
-    if (e.key === 'Escape' && !ui.accountPanel.hidden) toggleAccount(false);
+    if (e.key !== 'Escape') return;
+    if (!ui.accountPanel.hidden) toggleAccount(false);
+    if (!ui.sitesModal.hidden) closeModal(ui.sitesModal);
+    if (!ui.linkModal.hidden) closeModal(ui.linkModal);
   });
 
   function switchList(code){
