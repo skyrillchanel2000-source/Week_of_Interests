@@ -147,6 +147,16 @@
   .tab[aria-pressed="true"] .n{color:var(--amber);background:rgba(227,168,87,.13)}
 
   .fbadge{display:inline-flex;align-items:center;font-size:11px;color:#c9b9a8;border:1px solid var(--line2);border-radius:999px;padding:2px 8px;line-height:1.5}
+  .obadge{display:inline-flex;align-items:center;gap:5px;background:#1a1512;border:1px solid var(--line2);color:var(--muted);border-radius:999px;padding:1px 8px 2px;font:inherit;font-size:11px;line-height:1.5;cursor:pointer;transition:color .15s,border-color .15s}
+  .obadge .odot{width:6px;height:6px;border-radius:50%;background:currentColor;display:block}
+  .obadge.wife{color:var(--wife)}
+  .obadge.me{color:var(--me)}
+  .obadge:hover{color:var(--text);border-color:currentColor}
+  .obadge.moved{border-style:dashed}
+  .ownertabs{margin-top:8px}
+  .ownertabs .tdot{width:7px;height:7px;border-radius:50%;background:currentColor;display:block}
+  .ownertabs .tab.wife .tdot{color:var(--wife)}
+  .ownertabs .tab.me .tdot{color:var(--me)}
   .epcount{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
   .epcount .eplabel{color:var(--dim);margin-right:2px}
   .epbtn{width:22px;height:22px;border-radius:50%;border:1px solid var(--line2);background:#1a1512;color:var(--muted);font:inherit;font-size:14px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0 0 2px}
@@ -396,6 +406,7 @@
       </form>
 
       <div class="tabs" id="tabs" role="group" aria-label="Тематика"></div>
+      <div class="tabs ownertabs" id="ownerTabs" role="group" aria-label="Чьи пункты"></div>
 
       <ul class="list" id="list" aria-label="Список на период"></ul>
       <div class="empty" id="empty">
@@ -531,7 +542,7 @@
     count: $('#count'), percent: $('#percent'), bar: $('#bar'), barWrap: $('#barWrap'),
     form: $('#addform'), title: $('#title'), chips: $('#chips'),
     seriesBox: $('#seriesBox'), formatChips: $('#formatChips'), epNow: $('#epNow'), epTotal: $('#epTotal'),
-    tabs: $('#tabs'), emptyText: $('#emptyText'), emptyHint: $('#emptyHint'),
+    tabs: $('#tabs'), ownerTabs: $('#ownerTabs'), emptyText: $('#emptyText'), emptyHint: $('#emptyHint'),
     list: $('#list'), empty: $('#empty'), carry: $('#carry'),
     who: $('#who'), stats: $('#stats'),
     archive: $('#archive'), archiveLabel: $('#archiveLabel'), archiveBody: $('#archiveBody'),
@@ -559,6 +570,7 @@
   };
   var selectedType = 'movie';
   var filterType = 'all';
+  var filterOwner = 'all';
   var addFormat = 'full';
   var extras = {};
   var todayISO = iso(new Date());
@@ -648,7 +660,8 @@
       k: o.k === 'anime' ? 'anime' : '',
       f: (o.f === 'full' || o.f === 'short') ? o.f : '',
       e: clampEp(o.e),
-      t: clampEp(o.t)
+      t: clampEp(o.t),
+      o: (o.o === 'wife' || o.o === 'me') ? o.o : ''
     };
   }
   function parseExtra(text){
@@ -666,19 +679,20 @@
     it.format = x.f;
     it.ep = x.e;
     it.eps = x.t;
+    it.owner = x.o || '';
     return it;
   }
   function syncExtras(i){
     if (!i) return;
     if (hasExtras(i)) {
-      extras[i.id] = normExtras({ k: i.type === 'anime' ? 'anime' : '', f: i.format, e: i.ep, t: i.eps });
+      extras[i.id] = normExtras({ k: i.type === 'anime' ? 'anime' : '', f: i.format, e: i.ep, t: i.eps, o: i.owner });
     } else {
       delete extras[i.id];
     }
   }
   function hasExtras(i){
     if (!i) return false;
-    return i.type === 'anime' || i.format === 'full' || i.format === 'short' || Number(i.ep) > 0 || Number(i.eps) > 0;
+    return i.type === 'anime' || i.format === 'full' || i.format === 'short' || Number(i.ep) > 0 || Number(i.eps) > 0 || i.owner === 'wife' || i.owner === 'me';
   }
 
   function rowToItem(r){
@@ -692,7 +706,8 @@
       created: Number(r.created) || 0,
       format: '',
       ep: 0,
-      eps: 0
+      eps: 0,
+      owner: ''
     });
   }
   function itemToRow(i){
@@ -707,16 +722,17 @@
     };
   }
   function extraRowFor(i){
-    var x = extras[i.id] || normExtras({ k: i.type === 'anime' ? 'anime' : '', f: i.format, e: i.ep, t: i.eps });
+    var x = extras[i.id] || normExtras({ k: i.type === 'anime' ? 'anime' : '', f: i.format, e: i.ep, t: i.eps, o: i.owner });
     return {
       id: extraId(i.id), week: i.week,
-      title: JSON.stringify({ k: x.k, f: x.f, e: x.e, t: x.t }),
+      title: JSON.stringify({ k: x.k, f: x.f, e: x.e, t: x.t, o: x.o }),
       type: 'other', done: false, rating: 0, created: 0
     };
   }
-  function enqueueItem(i){
+  function enqueueItem(i, hadExtras){
     enqueue({ op: 'upsert', row: itemToRow(i) });
     if (hasExtras(i)) enqueue({ op: 'upsert', row: extraRowFor(i) });
+    else if (hadExtras) enqueue({ op: 'delete', id: extraId(i.id) });
   }
   function periodRow(start){
     var p = state.periods[start];
@@ -762,6 +778,7 @@
           target.format = '';
           target.ep = 0;
           target.eps = 0;
+          target.owner = '';
           if (target.type === 'anime') target.type = 'series';
         }
       } else {
@@ -960,8 +977,9 @@
     }
   }
   function pushItem(item){
+    var had = !!extras[item.id];
     syncExtras(item);
-    enqueueItem(item);
+    enqueueItem(item, had);
     flush();
   }
   function pushDelete(id){
@@ -969,7 +987,11 @@
     flush();
   }
   function pushMany(items){
-    items.forEach(function(i){ syncExtras(i); enqueueItem(i); });
+    items.forEach(function(i){
+      var had = !!extras[i.id];
+      syncExtras(i);
+      enqueueItem(i, had);
+    });
     flush();
   }
   function pushPeriod(start){
@@ -1019,17 +1041,45 @@
     });
     return best || prev || t;
   }
+  function parityTurn(start){
+    return (((weekIndex(start) % 2) + 2) % 2) === 0 ? 0 : 1;
+  }
   function turnOf(start){
     var p = state.periods[start];
     if (p) return p.turn ? 1 : 0;
-    return (((weekIndex(start) % 2) + 2) % 2) === 0 ? 0 : 1;
+    return nextTurn(start);
   }
   function ownerOf(start){ return turnOf(start) === 0 ? 'wife' : 'me'; }
   function nextTurn(start){
     var prev = '';
     allStarts().forEach(function(s){ if (s < start && (!prev || s > prev)) prev = s; });
-    if (prev) return 1 - turnOf(prev);
-    return (((weekIndex(start) % 2) + 2) % 2) === 0 ? 0 : 1;
+    if (prev) {
+      var pp = state.periods[prev];
+      return 1 - (pp ? (pp.turn ? 1 : 0) : parityTurn(prev));
+    }
+    return parityTurn(start);
+  }
+  function otherOwner(key){ return key === 'wife' ? 'me' : 'wife'; }
+  function itemOwner(i){
+    if (!i) return 'wife';
+    if (i.owner === 'wife' || i.owner === 'me') return i.owner;
+    return ownerOf(i.week);
+  }
+  function ownerLabel(key){ return mySlot() === key ? 'вы' : nameOf(key); }
+  function sameOwner(key, start){ return key === ownerOf(start); }
+  function nextOwnerPeriod(from, key){
+    var cursor = from, prevOwner = ownerOf(from), guard = 0;
+    while (guard++ < 500) {
+      var starts = allStarts(), nxt = '', registered = false;
+      starts.forEach(function(s){ if (s > cursor && (!nxt || s < nxt)) nxt = s; });
+      if (nxt) registered = true;
+      else nxt = iso(addDays(parseISO(cursor), periodDays(cursor)));
+      var ownerNext = registered ? ownerOf(nxt) : otherOwner(prevOwner);
+      if (ownerNext === key) return nxt;
+      prevOwner = ownerNext;
+      cursor = nxt;
+    }
+    return iso(addDays(parseISO(from), periodDays(from)));
   }
   function ensurePeriod(start){
     if (state.periods[start]) return state.periods[start];
@@ -1102,6 +1152,7 @@
         i.format = (i.format === 'full' || i.format === 'short') ? i.format : '';
         i.ep = clampEp(i.ep);
         i.eps = clampEp(i.eps);
+        if (i.owner !== 'wife' && i.owner !== 'me') i.owner = '';
         if (!ICONS[i.type]) i.type = 'other';
       });
       state.items.forEach(syncExtras);
@@ -1161,6 +1212,7 @@
   function itemsOf(start){
     return periodItems(start)
       .filter(function(i){ return filterType === 'all' || i.type === filterType; })
+      .filter(function(i){ return filterOwner === 'all' || itemOwner(i) === filterOwner; })
       .sort(function(a, b){
         if (filterType === 'all') {
           var ra = TYPE_ORDER.indexOf(a.type), rb = TYPE_ORDER.indexOf(b.type);
@@ -1205,6 +1257,23 @@
     );
   }
 
+  function setItemOwner(item, key){
+    item.owner = (key === ownerOf(item.week)) ? '' : key;
+    save(); render(); pushItem(item);
+    showToast('Пункт теперь для: ' + nameOf(key));
+  }
+
+  function ownerBadge(item){
+    var key = itemOwner(item);
+    return el('button', {
+      class: 'obadge ' + key + (key === ownerOf(item.week) ? '' : ' moved'),
+      type: 'button',
+      'aria-label': 'Чей пункт: ' + nameOf(key) + '. Передать другому человеку',
+      title: 'Чей это пункт: ' + nameOf(key) + '. Нажмите, чтобы передать ' + nameOf(otherOwner(key)),
+      onclick: function(){ setItemOwner(item, otherOwner(key)); }
+    }, el('i', { class: 'odot' }), ownerLabel(key));
+  }
+
   function itemRow(item){
     var type = typeInfo(item.type);
     var serial = isSerialLike(item.type);
@@ -1238,6 +1307,7 @@
       el('div', { class: 'ititle', text: item.title }),
       el('div', { class: 'imeta' },
         el('span', { class: 'tlabel', html: ICONS[type.id] + '<span>' + type.label + '</span>' }),
+        ownerBadge(item),
         serial && item.format ? el('span', { class: 'fbadge', text: formatLabel(item.format) }) : null,
         serial ? epControl(item) : null,
         item.done ? stars : null
@@ -1294,9 +1364,13 @@
     ui.todayBtn.disabled = (start === currentStart());
 
     renderTabs(all);
+    renderOwnerTabs(all);
     ui.list.replaceChildren.apply(ui.list, items.map(itemRow));
     ui.empty.hidden = items.length > 0;
-    if (filterType !== 'all') {
+    if (filterOwner !== 'all') {
+      ui.emptyText.textContent = 'У этого человека здесь пока ничего нет.';
+      ui.emptyHint.textContent = 'Нажмите «Все», чтобы увидеть весь период.';
+    } else if (filterType !== 'all') {
       ui.emptyText.textContent = 'В этой теме пока ничего нет.';
       ui.emptyHint.textContent = 'Выберите «Все» или добавьте запись такого типа.';
     } else {
@@ -1304,10 +1378,19 @@
       ui.emptyHint.textContent = 'Напиши название выше — фильм, сериал, аниме, игра или что-то ещё.';
     }
 
-    var undone = all.length - done;
-    ui.carry.hidden = undone === 0;
-    if (undone > 0) {
-      ui.carry.textContent = 'Перенести ' + undone + ' ' + plural(undone, ['пункт', 'пункта', 'пунктов']) + ' на следующий период';
+    var open = all.filter(function(i){ return !i.done; });
+    ui.carry.hidden = open.length === 0;
+    if (open.length) {
+      var owners = {};
+      open.forEach(function(i){ owners[itemOwner(i)] = true; });
+      var keys = Object.keys(owners);
+      var label = 'Перенести ' + open.length + ' ' + plural(open.length, ['пункт', 'пункта', 'пунктов']);
+      if (keys.length === 1) {
+        label += (keys[0] === mySlot()) ? ' в следующий ваш период' : ' в следующий период (' + nameOf(keys[0]) + ')';
+      } else {
+        label += ' — каждому в свой следующий период';
+      }
+      ui.carry.textContent = label;
     }
 
     renderWho();
@@ -1329,6 +1412,27 @@
       },
         el('span', { text: t.label }),
         el('span', { class: 'n', text: String(counts[t.id] || 0) })
+      );
+    }));
+  }
+
+  function renderOwnerTabs(all){
+    var mine = mySlot();
+    var counts = { wife: 0, me: 0 };
+    all.forEach(function(i){ counts[itemOwner(i)]++; });
+    var opts = [{ id: 'all', label: 'Все', n: all.length, dot: false }];
+    ['wife', 'me'].forEach(function(k){
+      opts.push({ id: k, label: mine === k ? 'Мои' : nameOf(k), n: counts[k], dot: true });
+    });
+    ui.ownerTabs.replaceChildren.apply(ui.ownerTabs, opts.map(function(o){
+      return el('button', {
+        class: 'tab' + (o.dot ? ' ' + o.id : ''),
+        type: 'button', 'aria-pressed': String(filterOwner === o.id),
+        onclick: function(){ filterOwner = o.id; render(); }
+      },
+        o.dot ? el('span', { class: 'tdot' }) : null,
+        el('span', { text: o.label }),
+        el('span', { class: 'n', text: String(o.n) })
       );
     }));
   }
@@ -1391,9 +1495,11 @@
         var epText = isSerialLike(i.type) && Number(i.ep) > 0
           ? ' · сер. ' + i.ep + (Number(i.eps) > 0 ? '/' + i.eps : '')
           : '';
+        var ownKey = itemOwner(i);
+        var whoPrefix = ownKey === owner ? '' : nameOf(ownKey) + ' · ';
         return el('li', { class: 'aitem' + (i.done ? ' done' : '') },
           el('span', { html: ICONS[type.id] }),
-          el('span', { class: 'atext', text: i.title + epText }),
+          el('span', { class: 'atext', text: whoPrefix + i.title + epText }),
           i.rating ? el('span', { class: 'astar', text: '\u2605'.repeat(i.rating) }) : null
         );
       });
@@ -1459,7 +1565,7 @@
     ensurePeriod(viewStart);
     var item = {
       id: listPrefix() + uid(), week: viewStart, title: value, type: selectedType,
-      done: false, rating: 0, created: Date.now(), format: '', ep: 0, eps: 0
+      done: false, rating: 0, created: Date.now(), format: '', ep: 0, eps: 0, owner: ''
     };
     if (isSerialLike(selectedType)) {
       item.format = addFormat === 'short' ? 'short' : 'full';
@@ -1552,13 +1658,32 @@
   });
 
   ui.carry.addEventListener('click', function(){
-    var next = iso(addDays(parseISO(viewStart), periodDays(viewStart)));
-    ensurePeriod(next);
-    var moved = [];
-    state.items.forEach(function(i){ if (i.week === viewStart && !i.done) { i.week = next; moved.push(i); } });
+    var open = periodItems(viewStart).filter(function(i){ return !i.done; });
+    if (!open.length) return;
+    var groups = {};
+    open.forEach(function(i){
+      var key = itemOwner(i);
+      var target = nextOwnerPeriod(i.week, key);
+      if (!groups[target]) groups[target] = { start: target, owner: key, items: [] };
+      groups[target].items.push(i);
+    });
+    var moved = [], parts = [];
+    Object.keys(groups).forEach(function(start){
+      var g = groups[start];
+      var p = ensurePeriod(start);
+      var turn = g.owner === 'me' ? 1 : 0;
+      if ((p.turn ? 1 : 0) !== turn) p.turn = turn;
+      g.items.forEach(function(i){
+        i.week = start;
+        i.owner = sameOwner(g.owner, start) ? '' : g.owner;
+        moved.push(i);
+      });
+      pushPeriod(start);
+      parts.push(nameOf(g.owner) + ' — ' + fmtRange(start));
+    });
     if (!moved.length) return;
-    save(); render(); pushPeriod(next); pushMany(moved);
-    showToast('Перенесено на ' + fmtRange(next) + ': ' + moved.length);
+    save(); render(); pushMany(moved);
+    showToast('Перенесено ' + moved.length + ' ' + plural(moved.length, ['пункт', 'пункта', 'пунктов']) + ': ' + parts.join(' · '));
   });
 
   ui.toastUndo.addEventListener('click', function(){
@@ -1583,7 +1708,8 @@
         created: Number(i.created) || Date.now(),
         format: (i.format === 'full' || i.format === 'short') ? i.format : '',
         ep: clampEp(i.ep),
-        eps: clampEp(i.eps)
+        eps: clampEp(i.eps),
+        owner: (i.owner === 'wife' || i.owner === 'me') ? i.owner : ''
       });
       added++;
     });
