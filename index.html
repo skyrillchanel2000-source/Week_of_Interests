@@ -111,9 +111,10 @@
   .chip[aria-pressed="true"]{border-color:rgba(227,168,87,.7);color:var(--text);background:var(--amber-soft)}
 
   ul.list{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
-  .item{display:flex;align-items:flex-start;gap:12px;background:#1a1613;border:1px solid var(--line);border-radius:12px;padding:12px 13px;animation:drop .2s ease}
+  .item{display:flex;align-items:flex-start;gap:12px;background:#1a1613;border:1px solid var(--line);border-radius:12px;padding:12px 13px}
+  .item.fresh{animation:drop .2s ease}
   @keyframes drop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-  @media (prefers-reduced-motion:reduce){.item{animation:none}.bar > i{transition:none}}
+  @media (prefers-reduced-motion:reduce){.item.fresh{animation:none}.bar > i{transition:none}}
   .check{flex:0 0 auto;width:23px;height:23px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line2);background:transparent;color:transparent;display:grid;place-items:center;cursor:pointer;padding:0;transition:background .15s,border-color .15s,color .15s}
   .check svg{width:12px;height:12px}
   .check:hover{border-color:var(--amber);color:rgba(227,168,87,.55)}
@@ -575,7 +576,7 @@
   var extras = {};
   var todayISO = iso(new Date());
   var viewStart = todayISO;
-  var lastRemoved = null;
+  var toastAction = null;
   var toastTimer = 0;
   var pendingShared = null;
   var sb = null;
@@ -1258,9 +1259,34 @@
   }
 
   function setItemOwner(item, key){
-    item.owner = (key === ownerOf(item.week)) ? '' : key;
-    save(); render(); pushItem(item);
-    showToast('Пункт теперь для: ' + nameOf(key));
+    var fromWeek = item.week, fromOwner = item.owner;
+    if (sameOwner(key, fromWeek)) {
+      item.owner = '';
+      save(); render(); pushItem(item);
+      showToast('Пункт остался в периоде (' + nameOf(key) + ')', 'Отменить', function(){
+        item.owner = fromOwner;
+        save(); render(); pushItem(item);
+      });
+      return;
+    }
+    var target = nextOwnerPeriod(fromWeek, key);
+    var created = !state.periods[target];
+    var p = ensurePeriod(target);
+    var turn = key === 'me' ? 1 : 0;
+    if ((p.turn ? 1 : 0) !== turn) p.turn = turn;
+    item.week = target;
+    item.owner = sameOwner(key, target) ? '' : key;
+    save(); render(); pushPeriod(target); pushItem(item);
+    showToast('Пункт передан (' + nameOf(key) + ') → ' + fmtRange(target), 'Отменить', function(){
+      item.week = fromWeek;
+      item.owner = fromOwner;
+      save(); render(); pushItem(item);
+      if (created && state.periods[target] && !periodItems(target).length) {
+        delete state.periods[target];
+        pushDelete(periodId(target));
+        save(); render();
+      }
+    });
   }
 
   function ownerBadge(item){
@@ -1269,7 +1295,7 @@
       class: 'obadge ' + key + (key === ownerOf(item.week) ? '' : ' moved'),
       type: 'button',
       'aria-label': 'Чей пункт: ' + nameOf(key) + '. Передать другому человеку',
-      title: 'Чей это пункт: ' + nameOf(key) + '. Нажмите, чтобы передать ' + nameOf(otherOwner(key)),
+      title: 'Чей это пункт: ' + nameOf(key) + '. Нажмите, чтобы передать другому — пункт уедет в следующий период нового владельца.',
       onclick: function(){ setItemOwner(item, otherOwner(key)); }
     }, el('i', { class: 'odot' }), ownerLabel(key));
   }
@@ -1324,22 +1350,78 @@
     return li;
   }
 
-  function showToast(text){
+  var rowCache = {};
+  var rowOrder = [];
+
+  function rowSig(i){
+    return [i.title, i.type, i.done ? 1 : 0, i.rating || 0, i.format || '', clampEp(i.ep), clampEp(i.eps), itemOwner(i)].join('|');
+  }
+  function sameOrder(a, b){
+    if (a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+
+  function renderList(items){
+    var ids = items.map(function(i){ return i.id; });
+    if (!sameOrder(ids, rowOrder)) {
+      var keep = {}, nodes = [];
+      items.forEach(function(i){
+        var sig = rowSig(i), old = rowCache[i.id], node;
+        if (old && old.sig === sig) {
+          node = old.node;
+          node.classList.remove('fresh');
+        } else {
+          node = itemRow(i);
+          if (!old) node.classList.add('fresh');
+        }
+        rowCache[i.id] = { sig: sig, node: node };
+        keep[i.id] = true;
+        nodes.push(node);
+      });
+      Object.keys(rowCache).forEach(function(id){ if (!keep[id]) delete rowCache[id]; });
+      rowOrder = ids;
+      ui.list.replaceChildren.apply(ui.list, nodes);
+      return;
+    }
+    items.forEach(function(i, k){
+      var sig = rowSig(i), rec = rowCache[i.id], node;
+      if (rec && rec.sig === sig) return;
+      node = itemRow(i);
+      if (rec) {
+        rec.node.replaceWith(node);
+        rec.node = node;
+        rec.sig = sig;
+      } else {
+        node.classList.add('fresh');
+        rowCache[i.id] = { sig: sig, node: node };
+        ui.list.replaceChild(node, ui.list.children[k]);
+      }
+    });
+  }
+
+  function showToast(text, actionLabel, actionFn){
     clearTimeout(toastTimer);
     ui.toastText.textContent = text;
+    toastAction = (typeof actionFn === 'function') ? actionFn : null;
+    ui.toastUndo.textContent = actionLabel || 'Вернуть';
+    ui.toastUndo.hidden = !toastAction;
     ui.toast.hidden = false;
-    toastTimer = setTimeout(function(){ ui.toast.hidden = true; lastRemoved = null; }, 7000);
+    toastTimer = setTimeout(function(){ ui.toast.hidden = true; toastAction = null; }, 7000);
   }
 
   function removeItem(id){
     var idx = -1;
     for (var i = 0; i < state.items.length; i++) if (state.items[i].id === id) { idx = i; break; }
     if (idx < 0) return;
-    lastRemoved = state.items.splice(idx, 1)[0];
-    var hadExtra = hasExtras(lastRemoved);
+    var removed = state.items.splice(idx, 1)[0];
+    var hadExtra = hasExtras(removed);
     save(); render(); pushDelete(id);
     if (hadExtra) { delete extras[id]; pushDelete(extraId(id)); }
-    showToast('Удалено: ' + lastRemoved.title);
+    showToast('Удалено: ' + removed.title, 'Вернуть', function(){
+      state.items.push(removed);
+      save(); render(); pushItem(removed);
+    });
   }
 
   function render(){
@@ -1365,7 +1447,7 @@
 
     renderTabs(all);
     renderOwnerTabs(all);
-    ui.list.replaceChildren.apply(ui.list, items.map(itemRow));
+    renderList(items);
     ui.empty.hidden = items.length > 0;
     if (filterOwner !== 'all') {
       ui.emptyText.textContent = 'У этого человека здесь пока ничего нет.';
@@ -1402,9 +1484,15 @@
     syncPeriodPanel();
   }
 
+  var tabsKey = '';
+  var ownerTabsKey = '';
+
   function renderTabs(items){
     var counts = { all: items.length };
     items.forEach(function(i){ counts[i.type] = (counts[i.type] || 0) + 1; });
+    var key = filterType + '|' + TABS.map(function(t){ return counts[t.id] || 0; }).join(',');
+    if (key === tabsKey) return;
+    tabsKey = key;
     ui.tabs.replaceChildren.apply(ui.tabs, TABS.map(function(t){
       return el('button', {
         class: 'tab', type: 'button', 'aria-pressed': String(filterType === t.id),
@@ -1424,6 +1512,9 @@
     ['wife', 'me'].forEach(function(k){
       opts.push({ id: k, label: mine === k ? 'Мои' : nameOf(k), n: counts[k], dot: true });
     });
+    var key = filterOwner + '|' + mine + '|' + opts.map(function(o){ return o.label + ':' + o.n; }).join(',');
+    if (key === ownerTabsKey) return;
+    ownerTabsKey = key;
     ui.ownerTabs.replaceChildren.apply(ui.ownerTabs, opts.map(function(o){
       return el('button', {
         class: 'tab' + (o.dot ? ' ' + o.id : ''),
@@ -1687,9 +1778,11 @@
   });
 
   ui.toastUndo.addEventListener('click', function(){
-    if (lastRemoved) { state.items.push(lastRemoved); save(); render(); pushItem(lastRemoved); lastRemoved = null; }
+    var fn = toastAction;
+    toastAction = null;
     clearTimeout(toastTimer);
     ui.toast.hidden = true;
+    if (fn) fn();
   });
 
   function mergeItems(incoming){
@@ -1965,7 +2058,7 @@
     extras = {};
     state.meta = defaultMeta();
     myUserId = '';
-    lastRemoved = null;
+    toastAction = null;
     clearTimeout(toastTimer);
     ui.toast.hidden = true;
     viewStart = iso(new Date());
