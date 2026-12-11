@@ -154,12 +154,7 @@
   .obadge.me{color:var(--me)}
   .obadge:hover{color:var(--text);border-color:currentColor}
   .obadge.moved{border-style:dashed}
-  .ownertabs{margin-top:8px}
-  .ownertabs .tdot{width:7px;height:7px;border-radius:50%;background:currentColor;display:block}
-  .ownertabs .tab.wife .tdot{color:var(--wife)}
-  .ownertabs .tab.me .tdot{color:var(--me)}
-  .epcount{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
-  .epcount .eplabel{color:var(--dim);margin-right:2px}
+  .epcount{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}  .epcount .eplabel{color:var(--dim);margin-right:2px}
   .epbtn{width:22px;height:22px;border-radius:50%;border:1px solid var(--line2);background:#1a1512;color:var(--muted);font:inherit;font-size:14px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0 0 2px}
   .epbtn:hover{border-color:var(--amber);color:var(--text)}
   .epnum{min-width:20px;text-align:center;color:var(--text);font-variant-numeric:tabular-nums}
@@ -487,7 +482,6 @@
       </form>
 
       <div class="tabs" id="tabs" role="group" aria-label="Тематика"></div>
-      <div class="tabs ownertabs" id="ownerTabs" role="group" aria-label="Чьи пункты"></div>
 
       <ul class="list" id="list" aria-label="Список на период"></ul>
       <div class="empty" id="empty">
@@ -686,7 +680,7 @@
     count: $('#count'), percent: $('#percent'), bar: $('#bar'), barWrap: $('#barWrap'),
     form: $('#addform'), title: $('#title'), chips: $('#chips'),
     seriesBox: $('#seriesBox'), formatChips: $('#formatChips'), epNow: $('#epNow'), epTotal: $('#epTotal'),
-    tabs: $('#tabs'), ownerTabs: $('#ownerTabs'), emptyText: $('#emptyText'), emptyHint: $('#emptyHint'),
+    tabs: $('#tabs'), emptyText: $('#emptyText'), emptyHint: $('#emptyHint'),
     list: $('#list'), empty: $('#empty'), carry: $('#carry'),
     who: $('#who'), stats: $('#stats'),
     archive: $('#archive'), archiveLabel: $('#archiveLabel'), archiveBody: $('#archiveBody'),
@@ -719,7 +713,6 @@
   };
   var selectedType = 'movie';
   var filterType = 'all';
-  var filterOwner = 'all';
   var addFormat = 'full';
   var extras = {};
   var todayISO = iso(new Date());
@@ -1384,7 +1377,6 @@
   function itemsOf(start){
     return periodItems(start)
       .filter(function(i){ return filterType === 'all' || i.type === filterType; })
-      .filter(function(i){ return filterOwner === 'all' || itemOwner(i) === filterOwner; })
       .sort(function(a, b){
         if (filterType === 'all') {
           var ra = TYPE_ORDER.indexOf(a.type), rb = TYPE_ORDER.indexOf(b.type);
@@ -1797,13 +1789,9 @@
     ui.todayBtn.disabled = (start === currentStart());
 
     renderTabs(all);
-    renderOwnerTabs(all);
     renderList(items);
     ui.empty.hidden = items.length > 0;
-    if (filterOwner !== 'all') {
-      ui.emptyText.textContent = 'У этого человека здесь пока ничего нет.';
-      ui.emptyHint.textContent = 'Нажмите «Все», чтобы увидеть весь период.';
-    } else if (filterType !== 'all') {
+    if (filterType !== 'all') {
       ui.emptyText.textContent = 'В этой теме пока ничего нет.';
       ui.emptyHint.textContent = 'Выберите «Все» или добавьте запись такого типа.';
     } else {
@@ -1836,7 +1824,6 @@
   }
 
   var tabsKey = '';
-  var ownerTabsKey = '';
 
   function renderTabs(items){
     var counts = { all: items.length };
@@ -1851,30 +1838,6 @@
       },
         el('span', { text: t.label }),
         el('span', { class: 'n', text: String(counts[t.id] || 0) })
-      );
-    }));
-  }
-
-  function renderOwnerTabs(all){
-    var mine = mySlot();
-    var counts = { wife: 0, me: 0 };
-    all.forEach(function(i){ counts[itemOwner(i)]++; });
-    var opts = [{ id: 'all', label: 'Все', n: all.length, dot: false }];
-    ['wife', 'me'].forEach(function(k){
-      opts.push({ id: k, label: mine === k ? 'Мои' : nameOf(k), n: counts[k], dot: true });
-    });
-    var key = filterOwner + '|' + mine + '|' + opts.map(function(o){ return o.label + ':' + o.n; }).join(',');
-    if (key === ownerTabsKey) return;
-    ownerTabsKey = key;
-    ui.ownerTabs.replaceChildren.apply(ui.ownerTabs, opts.map(function(o){
-      return el('button', {
-        class: 'tab' + (o.dot ? ' ' + o.id : ''),
-        type: 'button', 'aria-pressed': String(filterOwner === o.id),
-        onclick: function(){ filterOwner = o.id; render(); }
-      },
-        o.dot ? el('span', { class: 'tdot' }) : null,
-        el('span', { text: o.label }),
-        el('span', { class: 'n', text: String(o.n) })
       );
     }));
   }
