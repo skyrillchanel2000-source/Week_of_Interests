@@ -657,23 +657,12 @@
   ];
   var SITES = [
     { id: 'kinopoisk', name: 'Кинопоиск', tag: 'кино', mark: 'К', url: 'https://www.kinopoisk.ru/', search: 'https://www.kinopoisk.ru/index.php?kp_query={q}' },
-    { id: 'imdb', name: 'IMDb', tag: 'кино', mark: 'I', url: 'https://www.imdb.com/', search: 'https://www.imdb.com/find/?q={q}' },
-    { id: 'letterboxd', name: 'Letterboxd', tag: 'кино', mark: 'L', url: 'https://letterboxd.com/', search: 'https://letterboxd.com/search/{q}/' },
-    { id: 'okko', name: 'Okko', tag: 'онлайн-кино', mark: 'O', url: 'https://okko.tv/', search: '' },
-    { id: 'wink', name: 'Wink', tag: 'онлайн-кино', mark: 'W', url: 'https://wink.ru/', search: 'https://wink.ru/search?query={q}' },
-    { id: 'ivi', name: 'Иви', tag: 'онлайн-кино', mark: 'И', url: 'https://www.ivi.ru/', search: 'https://www.ivi.ru/search/?q={q}' },
-    { id: 'kion', name: 'Kion', tag: 'онлайн-кино', mark: 'K', url: 'https://kion.ru/', search: '' },
-    { id: 'premier', name: 'Premier', tag: 'онлайн-кино', mark: 'P', url: 'https://premier.one/', search: '' },
-    { id: 'shikimori', name: 'Shikimori', tag: 'аниме', mark: 'S', url: 'https://shikimori.one/', search: 'https://shikimori.one/animes?search={q}' },
-    { id: 'mal', name: 'MyAnimeList', tag: 'аниме', mark: 'M', url: 'https://myanimelist.net/', search: 'https://myanimelist.net/anime.php?q={q}' },
-    { id: 'anilist', name: 'AniList', tag: 'аниме', mark: 'A', url: 'https://anilist.co/', search: 'https://anilist.co/search/anime?search={q}' },
     { id: 'steam', name: 'Steam', tag: 'игры', mark: 'S', url: 'https://store.steampowered.com/', search: 'https://store.steampowered.com/search/?term={q}' },
-    { id: 'gog', name: 'GOG', tag: 'игры', mark: 'G', url: 'https://www.gog.com/', search: 'https://www.gog.com/en/games?query={q}' },
-    { id: 'epic', name: 'Epic Games', tag: 'игры', mark: 'E', url: 'https://store.epicgames.com/ru/', search: 'https://store.epicgames.com/ru/browse?q={q}' },
     { id: 'youtube', name: 'YouTube', tag: 'видео', mark: 'Y', url: 'https://www.youtube.com/', search: 'https://www.youtube.com/results?search_query={q}' },
-    { id: 'rutube', name: 'RUTUBE', tag: 'видео', mark: 'R', url: 'https://rutube.ru/', search: 'https://rutube.ru/search/?query={q}' }
+    { id: 'rutube', name: 'RUTUBE', tag: 'видео', mark: 'R', url: 'https://rutube.ru/', search: 'https://rutube.ru/search/?query={q}' },
+    { id: 'vkvideo', name: 'ВК видео', tag: 'видео', mark: 'V', url: 'https://vkvideo.ru/', search: 'https://vkvideo.ru/search?q={q}' }
   ];
-  var QUICK_SITE_IDS = ['kinopoisk', 'imdb', 'okko', 'wink', 'ivi', 'shikimori', 'steam', 'youtube'];
+  var QUICK_SITE_IDS = ['kinopoisk', 'steam', 'youtube', 'rutube', 'vkvideo'];
   var LS_SITES = 'interest-week.sites.v1';
   function typeInfo(id){
     for (var i = 0; i < TYPES.length; i++) if (TYPES[i].id === id) return TYPES[i];
